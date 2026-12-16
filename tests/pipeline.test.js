@@ -254,3 +254,84 @@ describe('template adoption', () => {
     assert.equal(ci.configure().length, 10);
   });
 });
+
+it('respects explicit source-only language roots and project selection', () => {
+  assert.equal(ci.discover().length, 10);
+  assert.deepEqual(
+    ci.plan('.', { project: 'rust:rust' }).map((s) => s.argv),
+    [['node', '../parity/test.mjs', 'rust']]
+  );
+});
+
+it('preflights before testing and publishes only after all checks pass', () => {
+  fixture(['go.mod'], (root, put) => {
+    const mark = (name) => [
+      'node',
+      '-e',
+      `require("fs").appendFileSync("log","${name} ")`,
+    ];
+    const steps = {
+      preflight: [mark('auth')],
+      test: [mark('test')],
+      publish: [mark('publish')],
+      deploy: [mark('deploy')],
+    };
+    const save = () =>
+      put(
+        'ci-cd.json',
+        JSON.stringify({
+          projects: [{ language: 'go', path: '.', inherit: false, steps }],
+        })
+      );
+    save();
+    const git = (...args) =>
+      execFileSync('git', args, { cwd: root, encoding: 'utf8' }).trim();
+    git('init', '-q', '-b', 'main');
+    git('add', '.');
+    git(
+      '-c',
+      'user.name=Test',
+      '-c',
+      'user.email=test@example.com',
+      'commit',
+      '-qm',
+      'fixture'
+    );
+    const env = {
+      ...process.env,
+      GITHUB_SHA: git('rev-parse', 'HEAD'),
+      GITHUB_REF: 'refs/heads/main',
+      GITHUB_EVENT_NAME: 'push',
+      CI_CD_DEFAULT_BRANCH: 'main',
+    };
+    const deliver = () =>
+      execFileSync('node', ['bin/ci-cd.js', 'deliver', '--root', root], {
+        env,
+        stdio: 'pipe',
+      });
+    deliver();
+    assert.equal(
+      readFileSync(join(root, 'log'), 'utf8'),
+      'auth test publish deploy '
+    );
+    steps.test.push(['node', '-e', 'process.exit(1)']);
+    save();
+    assert.throws(deliver, /Tracked files changed/);
+    git('add', 'ci-cd.json');
+    git(
+      '-c',
+      'user.name=Test',
+      '-c',
+      'user.email=test@example.com',
+      'commit',
+      '-qm',
+      'Fail check'
+    );
+    env.GITHUB_SHA = git('rev-parse', 'HEAD');
+    assert.throws(deliver, /test failed/);
+    assert.equal(
+      readFileSync(join(root, 'log'), 'utf8'),
+      'auth test publish deploy auth test '
+    );
+  });
+});

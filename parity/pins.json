@@ -24,7 +24,7 @@
     "swift/main.swift": "45bc073a57a38a754298bab22ad2939abb70bbae605f83477170ea599912a677",
     "php/CiCd.php": "6df8bec93cc71c63b86adfc63db39beb54b05fd0a6655cd1e11fcae48517c880"
   },
-  "generator": "ea311c05727a2987ddf55c6cc3f1bb5fb8916daf34042ae53eecb40d9bdad294",
+  "generator": "0d11e42262f64642ba4a6fa5626e461c4d82f3312567a584d77f6c3e4064476b",
   "source": "58247e3b1df98478b61224ce33e57369a082ec5f532bc782e489831558c2e365",
   "targets": {
     "python": {
@@ -69,13 +69,17 @@
       "sha256": "6ef1fa2cd035a1285d6849da7a050805ae2a4d46bddebc0e65409e22bc3b58f2",
       "reason": "Unexpected character \"^\" (line 23)"
     },
+    "js/package.js": {
+      "sha256": "c77fb6593b8bfe1ad973b75d2aefc02d7a18234b39c211a963a5f2fd34338765",
+      "reason": "Unexpected \"./index.js\" after statement (line 1)"
+    },
     "js/index.js": {
       "sha256": "5dda6ce9ca47f9d19234d3eaa12c37e2f50439b03003769827d9c075f45149e8",
       "reason": "Unexpected \"./policy.js\" after statement (line 1)"
     },
     "js/projects.js": {
-      "sha256": "fe6e03381c22a603b45b50c954475f8f9c0d1395bf69e3a96d2e7cb95569c2c4",
-      "reason": "Unexpected character \"^\" (line 176)"
+      "sha256": "c469ed5b9a6986223d7ffc0ebdaefc3d769a0577397cc2365515f891ebabec96",
+      "reason": "Unexpected character \"^\" (line 182)"
     },
     "js/catalog.js": {
       "sha256": "dff84d8213d595502ef118fc2c8ce87ad7b6c83db74d8d1db827f649bb8ed9f6",
@@ -90,8 +94,8 @@
       "reason": "Unexpected character \"^\" (line 13)"
     },
     "js/run.js": {
-      "sha256": "39bc489165ceea648f3f924ef79cd973469b7337c19ae1fa9298ab8e4a439a7d",
-      "reason": "Unexpected character \"^\" (line 37)"
+      "sha256": "6d937529b21e40a3a8c1520c09b5da1edc52267c138817cd7bb708140825df24",
+      "reason": "Unexpected character \"^\" (line 53)"
     }
   }
 }

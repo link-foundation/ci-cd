@@ -61,6 +61,13 @@ function detect(names) {
 }
 
 export function discover(root = '.') {
+  if (read(root, configPath) !== undefined) {
+    return configure(root).map(({ language, path }) => ({ language, path }));
+  }
+  return scan(root);
+}
+
+function scan(root) {
   const projects = [];
   function walk(dir, parents) {
     const entries = readdirSync(safePath(root, dir), { withFileTypes: true });
@@ -126,8 +133,7 @@ function validateSteps(steps) {
 export function configure(root = '.', config) {
   const raw = config === undefined ? read(root, configPath) : undefined;
   const settings =
-    config ??
-    (raw === undefined ? { projects: discover(root) } : JSON.parse(raw));
+    config ?? (raw === undefined ? { projects: scan(root) } : JSON.parse(raw));
   checkKeys(settings, ['projects']);
   if (!Array.isArray(settings.projects) || !settings.projects.length) {
     throw new Error('No projects found. Configure projects in ci-cd.json');

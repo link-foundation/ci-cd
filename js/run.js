@@ -1,5 +1,5 @@
 import { spawnSync, execFileSync } from 'node:child_process';
-import { plan, configure, safePath } from './projects.js';
+import { plan, configure, safePath, configPath } from './projects.js';
 import { pipelineStatus, releaseDecision } from './policy.js';
 
 export function execute(root, commands) {
@@ -23,6 +23,22 @@ export function run(root = '.', options = {}) {
   return execute(root, plan(root, options));
 }
 
+function verifyRevision(root, sha) {
+  const head = execFileSync('git', ['rev-parse', 'HEAD'], {
+    cwd: root,
+    encoding: 'utf8',
+  }).trim();
+  if (head !== sha) {
+    throw new Error('Delivery revision mismatch');
+  }
+  const git = (...args) =>
+    execFileSync('git', args, { cwd: root, encoding: 'utf8' }).trim();
+  git('ls-files', '--error-unmatch', '--', configPath);
+  if (git('status', '--porcelain', '--untracked-files=no')) {
+    throw new Error('Tracked files changed since checkout');
+  }
+}
+
 export function deliveryPlan(root, env = process.env) {
   const {
     GITHUB_EVENT_NAME: event,
@@ -40,13 +56,7 @@ export function deliveryPlan(root, env = process.env) {
       'Delivery requires a push to the configured default branch'
     );
   }
-  const head = execFileSync('git', ['rev-parse', 'HEAD'], {
-    cwd: root,
-    encoding: 'utf8',
-  }).trim();
-  if (head !== sha) {
-    throw new Error('Delivery revision mismatch');
-  }
+  verifyRevision(root, sha);
   const projects = configure(root).filter(
     ({ steps }) => steps.publish?.length || steps.deploy?.length
   );
@@ -74,5 +84,6 @@ export function deliver(root = '.') {
   if (!releaseDecision(1, writes.length, pipelineStatus(0, 0, passed))) {
     throw new Error('Release blocked');
   }
+  verifyRevision(root, process.env.GITHUB_SHA);
   return execute(root, writes);
 }

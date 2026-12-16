@@ -3,8 +3,8 @@
   "version": "0.11.31",
   "description": "Shared CI/CD policy, repository diagnostics, migration and pipeline runner for Link Foundation templates",
   "type": "module",
-  "main": "src/index.js",
-  "types": "src/index.d.ts",
+  "main": "js/package.js",
+  "types": "js/package.d.ts",
   "bin": {
     "ci-cd": "./bin/ci-cd.js",
     "example-package-name": "./bin/example-package-name.js"
@@ -19,8 +19,8 @@
   ],
   "exports": {
     ".": {
-      "types": "./src/index.d.ts",
-      "import": "./src/index.js"
+      "types": "./js/package.d.ts",
+      "import": "./js/package.js"
     },
     "./pipeline": {
       "types": "./js/index.d.ts",

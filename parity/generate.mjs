@@ -104,9 +104,15 @@ for (const [language, [path, adapt]] of Object.entries(targets)) {
 }
 for (const path of [
   'bin/ci-cd.js',
-  ...['index', 'projects', 'catalog', 'diagnostics', 'migration', 'run'].map(
-    (name) => `js/${name}.js`
-  ),
+  ...[
+    'package',
+    'index',
+    'projects',
+    'catalog',
+    'diagnostics',
+    'migration',
+    'run',
+  ].map((name) => `js/${name}.js`),
 ]) {
   const text = read(path);
   let reason = 'ES module linking and host I/O stay in the shared engine';
