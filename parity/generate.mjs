@@ -1,3 +1,4 @@
+import { dependencyDigest } from './dependencies.mjs';
 import { createTranslator } from '@link-foundation/universal-translator';
 import { createHash } from 'node:crypto';
 import { readFileSync, writeFileSync, mkdtempSync, rmSync } from 'node:fs';
@@ -78,10 +79,11 @@ const pins = {
     version: lock.version,
     integrity: lock.integrity,
   },
-  lock: digest(read('package-lock.json')),
+  lock: dependencyDigest(JSON.parse(read('package-lock.json'))),
   evidence: Object.fromEntries(
     [
       'parity/inventory.json',
+      'parity/dependencies.mjs',
       'parity/test.mjs',
       'parity/cases.json',
       'ci-cd.json',

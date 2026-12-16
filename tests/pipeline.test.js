@@ -1,3 +1,4 @@
+import { dependencyDigest } from '../parity/dependencies.mjs';
 import { describe, it } from 'test-anywhere';
 import assert from 'node:assert/strict';
 import {
@@ -334,4 +335,14 @@ it('preflights before testing and publishes only after all checks pass', () => {
       'auth test publish deploy auth test '
     );
   });
+});
+
+it('keeps translation pins stable for release version bumps and rejects dependency drift', () => {
+  const lock = JSON.parse(readFileSync('package-lock.json', 'utf8'));
+  const before = dependencyDigest(lock);
+  lock.version = '9.0.0';
+  lock.packages[''].version = lock.version;
+  assert.equal(dependencyDigest(lock), before);
+  lock.packages['node_modules/links-notation'].integrity = 'changed';
+  assert.notEqual(dependencyDigest(lock), before);
 });

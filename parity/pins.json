@@ -4,9 +4,10 @@
     "version": "0.31.3",
     "integrity": "sha512-sK8droiJkjg2v/iuKCr29hUri2k4gwMkPC7t8woHiiZomyPP5lz2lll3/pfn27f5vvXpR6Fxdr/GSGAsQnjprg=="
   },
-  "lock": "229632b76bc44c4d029115b0852eabd5c0c45fb0653048f7bda6a23961b6702a",
+  "lock": "4c0325abc7540609cf1c78a24fcb0b83456d5d4eeb04e47923252bcc5088a37d",
   "evidence": {
     "parity/inventory.json": "40c8581ff6a04ba8da433059cf6187bafb3d37656712c67f096ae282f3bf7b0f",
+    "parity/dependencies.mjs": "961e92615e9dcf8895f914cf87c042615b004e45242756c252fa9274ccbb9eec",
     "parity/test.mjs": "4f9f3688ff2ca69eed074ad576fed8b41a92e3b17e09f7a39995e0641c612263",
     "parity/cases.json": "87f0865854fb05742a0d2bfcc6aaec6428a90b9c0dd6f1ca0f85931f42174565",
     "ci-cd.json": "d48f32f86a4bbcbadc389387107499bdace518d4d8aea642649f60e8fb4080f4",
@@ -24,7 +25,7 @@
     "swift/main.swift": "45bc073a57a38a754298bab22ad2939abb70bbae605f83477170ea599912a677",
     "php/CiCd.php": "6df8bec93cc71c63b86adfc63db39beb54b05fd0a6655cd1e11fcae48517c880"
   },
-  "generator": "0d11e42262f64642ba4a6fa5626e461c4d82f3312567a584d77f6c3e4064476b",
+  "generator": "1acd035e33b3b2b070534ffcda88bb336c962b9d4b1024dacc5581ae4f7199df",
   "source": "58247e3b1df98478b61224ce33e57369a082ec5f532bc782e489831558c2e365",
   "targets": {
     "python": {
