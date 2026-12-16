@@ -1,10 +1,8 @@
-# js-ai-driven-development-pipeline-template
+# Link Foundation CI/CD
 
-A comprehensive template for AI-driven JavaScript/TypeScript development with full CI/CD pipeline support.
+Shared CI/CD library, command-line tools and GitHub Action for the Link Foundation pipeline templates. The original JavaScript example API, CLI and application remain available.
 
-This repository publishes the real test package
-`@link-foundation/example-package-name` so the template release pipeline is
-validated end to end with npm trusted publishing.
+## JavaScript template
 
 ## Features
 
@@ -294,7 +292,7 @@ Add regex patterns to `.lycheeignore` to exclude URLs from checks (e.g., local d
 
 After creating a repository from this template, update the package name in:
 
-1. `package.json`: replace `"@link-foundation/example-package-name"` with your package name
+1. `package.json`: replace `"@link-foundation/ci-cd"` with your package name
 2. `.changeset/config.json`: Package references
 
 Release scripts derive the package name from `package.json` at runtime, so no
