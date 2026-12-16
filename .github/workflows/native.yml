@@ -24,7 +24,7 @@ jobs:
       translation-command: node parity/generate.mjs --check
 
   native:
-    name: Native ${{ matrix.language }}
+    name: Native client
     needs: [javascript-first]
     if: needs.javascript-first.result == 'success' && needs.javascript-first.outputs.tested-sha == github.sha
     strategy:
