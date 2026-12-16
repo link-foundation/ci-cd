@@ -1,7 +1,10 @@
 {
   "nodeModulesDir": "auto",
   "allowScripts": {
-    "deny": ["npm:node-pty@1.1.0"]
+    "deny": [
+      "npm:node-pty@1.1.0",
+      "npm:@link-foundation/universal-translator@0.31.3"
+    ]
   },
   "test": {
     "include": ["tests/"],

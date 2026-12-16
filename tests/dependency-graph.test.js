@@ -6,13 +6,17 @@ import { tmpdir } from 'node:os';
 import { itUnless, sandboxed, noPosixShell } from './helpers/skip.js';
 
 const itShell = itUnless(sandboxed, noPosixShell);
-function probe(answer, mode = '', recovery = false) {
+function probe(answer, mode = '', recovery = false, graph = '') {
   const dir = mkdtempSync(join(tmpdir(), 'dependency-graph-'));
   try {
     writeFileSync(
       join(dir, 'gh'),
       `#!/usr/bin/env bash
 printf 'call\\n' >> "$CALLS"
+if [[ "$2" == graphql ]]; then
+  printf '%s\\n' "$GRAPH"
+  exit 0
+fi
 if [[ "$RECOVERY" == 1 && -s "$CALLS" && $(wc -l < "$CALLS") -gt 1 ]]; then exit 0; fi
 if [[ "$ANSWER" == enabled ]]; then exit 0; fi
 printf '%s\\n' "$ANSWER" >&2
@@ -32,6 +36,7 @@ exit 1
           PATH: `${dir}:${process.env.PATH}`,
           REPO: 'owner/repo',
           ANSWER: answer,
+          GRAPH: graph,
           RECOVERY: recovery ? '1' : '0',
           CALLS: calls,
           GITHUB_OUTPUT: output,
@@ -62,6 +67,27 @@ describe('dependency graph prerequisite', () => {
       expect(result.stdout).toContain(
         'https://github.com/owner/repo/settings/security_analysis'
       );
+    }
+  );
+  itShell(
+    'requires independent evidence of an empty graph for a forbidden comparison',
+    () => {
+      const answer =
+        '{"message":"Forbidden","status":"403"}gh: Forbidden (HTTP 403)';
+      const pr = probe(answer, '', false, 'true');
+      expect(pr.status).toBe(0);
+      expect(pr.calls).toBe(2);
+      expect(pr.output).toContain('enabled=false\nstate=empty');
+      expect(pr.stdout).toContain('::warning::');
+      const main = probe(answer, '--require', false, 'true');
+      expect(main.status).toBe(1);
+      expect(main.stdout).toContain('::error::');
+      expect(main.stdout).toContain('settings/security_analysis');
+      for (const graph of ['', 'false', 'null']) {
+        const result = probe(answer, '', false, graph);
+        expect(result.status).toBe(1);
+        expect(result.output).toContain('state=unavailable');
+      }
     }
   );
   itShell('requires the setting outside PRs', () => {

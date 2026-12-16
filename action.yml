@@ -1,0 +1,16 @@
+name: Link Foundation CI/CD
+description: Run the shared pipeline in the checked-out project
+runs:
+  using: composite
+  steps:
+    - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1
+      with:
+        node-version: '24'
+        package-manager-cache: false
+    - name: Install pinned pipeline runtime
+      shell: bash
+      working-directory: ${{ github.action_path }}
+      run: npm ci --omit=dev --ignore-scripts --no-audit --no-fund
+    - name: Run configured checks
+      shell: bash
+      run: node "$GITHUB_ACTION_PATH/bin/ci-cd.js" run
