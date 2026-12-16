@@ -2,7 +2,18 @@
 
 Shared CI/CD library, command-line tools and GitHub Action for the Link Foundation pipeline templates. The original JavaScript example API, CLI and application remain available.
 
-## JavaScript template
+## Inspect a repository
+
+```sh
+npm ci
+node bin/ci-cd.js doctor
+node bin/ci-cd.js plan --project go:go
+node bin/ci-cd.js policy pipelineStatus 0 0 3
+```
+
+Start with the [pipeline guide](docs/pipeline.md) for configuration, migration, delivery and client commands. The [live configuration](ci-cd.json) exercises JavaScript/TypeScript, Rust, Python, Go, C#, Java, C/C++, PHP, Swift and Kotlin. Each language runs native CI policies. The Node engine handles repository operations for every client.
+
+The sections below cover the JavaScript package, application example and release workflow.
 
 ## Features
 
