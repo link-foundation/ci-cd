@@ -39,6 +39,8 @@ This migration adds read-only CI. Delivery is an explicit trusted workflow decis
 
 ## Configure commands
 
+Try the [mixed pipeline example](../examples/mixed-pipeline.mjs) with `node examples/mixed-pipeline.mjs` from this checkout on Linux. It creates a temporary Go API and JavaScript UI, applies a migration, checks it through Python and PHP and runs both test suites offline. Install Go, Node, npm, Python 3 and PHP first.
+
 A single-language project can use one entry with path `.`. A mixed repository can use both root and nested projects. For example, a Go module and a Python package can share one workflow.
 
 ```json
