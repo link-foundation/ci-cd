@@ -9,7 +9,7 @@
 #
 # Usage: check-dependency-graph.sh <base-sha> <head-sha> [--require]
 # Needs GH_TOKEN and REPO; writes `enabled=true|false` and
-# `state=enabled|disabled|unavailable` to GITHUB_OUTPUT.
+# `state=enabled|disabled|empty|unavailable` to GITHUB_OUTPUT.
 # Optional: DEPENDENCY_GRAPH_ATTEMPTS (default 3),
 # DEPENDENCY_GRAPH_RETRY_SECONDS (default 10) and DEPENDENCY_GRAPH_DEBUG=1,
 # which prints every raw API answer.
@@ -25,6 +25,24 @@ debug() {
   if [ "${DEPENDENCY_GRAPH_DEBUG:-0}" = 1 ]; then echo "[debug] $*"; fi
 }
 
+# Some new repositories return a generic Forbidden JSON response. Confirm
+# both access to the base lockfile and zero indexed manifests independently.
+empty_graph() {
+  local result
+  # GraphQL, not bash, binds the query variables.
+  # shellcheck disable=SC2016
+  result="$(gh api graphql -f owner="${REPO%/*}" -f name="${REPO#*/}" \
+    -f path="$BASE:package-lock.json" -f query='
+      query($owner:String!, $name:String!, $path:String!) {
+        repository(owner:$owner, name:$name) {
+          object(expression:$path) { __typename }
+          dependencyGraphManifests(first:1) { totalCount }
+        }
+      }' --jq '.errors == null and .data.repository.object.__typename == "Blob" and .data.repository.dependencyGraphManifests.totalCount == 0' 2>&1)" || return 1
+  debug "readable base lockfile and empty graph: $result" >&2
+  [ "$result" = true ]
+}
+
 # Prints enabled, disabled, unavailable or retry for one answer of `gh api`.
 classify() {
   local status="$1" response="$2"
@@ -34,6 +52,9 @@ classify() {
     echo retry
   elif printf '%s' "$response" | grep -Eqi 'dependency graph (is|has been) (disabled|not enabled)'; then
     echo disabled
+  elif [[ "$response" == *'gh: Forbidden (HTTP 403)'* ]] &&
+    grep -Eq '"message":[[:space:]]*"Forbidden"' <<< "$response" && empty_graph; then
+    echo empty
   elif printf '%s' "$response" | grep -Eq '\(HTTP 4[0-9][0-9]\)'; then
     echo unavailable
   else
@@ -67,17 +88,19 @@ enabled=false
 } >> "${GITHUB_OUTPUT:-/dev/null}"
 [ "$state" = enabled ] && { echo "The dependency graph is enabled."; exit 0; }
 
-
 if [ "$state" = disabled ]; then
   message="The dependency graph of $REPO is disabled, so dependency review cannot run. \
 A repository administrator has to enable \"Dependency graph\" at $SETTINGS."
+elif [ "$state" = empty ]; then
+  message="GitHub can read the base lockfile but reports zero dependency manifests for $REPO. \
+A repository administrator must enable \"Dependency graph\" at $SETTINGS and verify that the lockfile is indexed."
 else
   message="Could not tell whether the dependency graph of $REPO is enabled: \
 the GitHub API could not confirm access. Check \"Dependency graph\" at $SETTINGS \
 and verify that the workflow token has repository contents access. \
 Set DEPENDENCY_GRAPH_DEBUG=1 to print every answer."
 fi
-if [ "$state" != disabled ] || [ "$MODE" = "--require" ]; then
+if [[ "$state" != disabled && "$state" != empty ]] || [ "$MODE" = "--require" ]; then
   echo "::error::$message"
   exit 1
 fi
