@@ -1,0 +1,26 @@
+{
+  "native": ["changeScope", "pipelineStatus", "releaseDecision", "versionBump"],
+  "shared": ["discover", "doctor", "migrate", "plan", "run", "deliver"],
+  "contracts": [
+    "cli",
+    "library",
+    "stdout",
+    "stderr",
+    "exit",
+    "persistence",
+    "delivery-refusal"
+  ],
+  "adapters": {
+    "python": ["python/ci_cd.py"],
+    "go": ["go/client.go", "go/cmd/ci-cd/main.go"],
+    "rust": ["rust/src/lib.rs", "rust/src/main.rs"],
+    "cpp": ["cpp/ci_cd.h", "cpp/main.c"],
+    "java": ["java/CiCd.java"],
+    "kotlin": ["kotlin/CiCd.kt"],
+    "csharp": ["csharp/CiCd.cs"],
+    "swift": ["swift/CiCd.swift", "swift/main.swift"],
+    "php": ["php/CiCd.php"]
+  },
+  "incomplete": [],
+  "carried": []
+}

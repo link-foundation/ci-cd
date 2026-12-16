@@ -1,0 +1,14 @@
+[package]
+name = "link-foundation-ci-cd"
+version = "0.1.0"
+edition = "2021"
+license = "Unlicense"
+repository = "https://github.com/link-foundation/ci-cd"
+description = "Native CI policy and Link Foundation pipeline client"
+
+[lib]
+name = "ci_cd"
+
+[[bin]]
+name = "ci-cd-rust"
+path = "src/main.rs"

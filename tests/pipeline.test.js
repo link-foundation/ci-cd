@@ -202,3 +202,55 @@ describe('Shared CI/CD contracts', () => {
     });
   });
 });
+
+describe('template adoption', () => {
+  it('plans each surveyed template from its pinned top-level inventory', () => {
+    const templates = JSON.parse(
+      readFileSync('dev/log/issues/9/pulls/10/templates.json', 'utf8')
+    );
+    assert.deepEqual(
+      Object.keys(templates).sort(),
+      Object.keys(ci.profiles).sort()
+    );
+    for (const [language, template] of Object.entries(templates)) {
+      fixture(template.root, (root) => {
+        const project = `${language}:.`;
+        const steps = ci.plan(root, { project });
+        assert.ok(
+          steps.some((s) => s.project === project && s.stage === 'test'),
+          language
+        );
+        assert.ok(steps.every((s) => s.project === project));
+        assert.throws(
+          () => ci.plan(root, { project: 'unknown' }),
+          /Unknown project/
+        );
+      });
+    }
+  });
+
+  it('wires the Rust template jobs to the tested revision and runs every client', () => {
+    const { jobs } = parse(
+      readFileSync('.github/workflows/native.yml', 'utf8')
+    );
+    const gate = jobs['javascript-first'];
+    assert.equal(gate.uses, './.github/workflows/javascript-first-gate.yml');
+    assert.equal(gate.with['rust-template-applied'], true);
+    assert.equal(gate.with['source-sha'], '${{ github.sha }}');
+    assert.match(gate.with['parity-command'], /parity\/check.mjs/);
+    assert.match(gate.with['translation-command'], /generate.mjs --check/);
+    assert.deepEqual(
+      jobs.native.strategy.matrix.language.sort(),
+      Object.keys(files)
+        .filter((l) => l !== 'js')
+        .sort()
+    );
+    assert.deepEqual(jobs.native.needs, ['javascript-first']);
+    assert.match(jobs.native.if, /javascript-first.result == 'success'/);
+    assert.equal(
+      jobs.native.steps[0].with.ref,
+      '${{ needs.javascript-first.outputs.tested-sha }}'
+    );
+    assert.equal(ci.configure().length, 10);
+  });
+});

@@ -9,7 +9,7 @@ const signals = {
   size: /max-lines|file[- ](size|line)|line[- ]limit/i,
   format: /\b(fmt|format|prettier|ktlint|ruff)\b/i,
   lint: /lint|clippy|checkstyle|phpstan|go vet/i,
-  test: /\b(test|pytest|ctest|phpunit|check)\b/i,
+  test: /(?:\b(?:npm|cargo|bun|deno|go|swift|gradle|dotnet|composer|mvn)\s+(?:run\s+)?test\b|\b(?:pytest|ctest|phpunit)\b|node --test|\.test\.)/i,
   build: /\b(build|assemble|compile|package)\b/i,
   version: /changeset|changelog|version[- ]check/i,
   release: /publish|create[- ]release|gh release/i,
@@ -17,7 +17,7 @@ const signals = {
   docs: /lychee|markdownlint|check-doc|validate-doc/i,
   containers: /docker|buildx|container:/i,
   workflows: /actionlint|zizmor/i,
-  audit: /audit|dependency-review|dependabot/i,
+  audit: /(?<!no-)audit|dependency-review|dependabot/i,
   preflight: /preflight|whoami/i,
 };
 function workflows(root, errors) {
@@ -51,7 +51,7 @@ function workflows(root, errors) {
   return results;
 }
 
-function evidence(files) {
+function evidence(files, projects) {
   const checks = {};
   function record(key, match) {
     checks[key] = files.filter(match).map((file) => file.path);
@@ -88,6 +88,21 @@ function evidence(files) {
     const ref = text.match(/link-foundation\/ci-cd@([a-f0-9]{40})/u)?.[1];
     return path === workflowPath && ref && text === renderWorkflow(ref);
   });
+  if (checks.synchronized.length) {
+    for (const name of [
+      'test',
+      'format',
+      'lint',
+      'build',
+      'audit',
+      'secrets',
+      'docs',
+    ]) {
+      if (projects.some((project) => project.steps[name]?.length)) {
+        checks[name].push(workflowPath);
+      }
+    }
+  }
   return checks;
 }
 
@@ -100,7 +115,7 @@ export function diagnose(root = '.') {
     errors.push(error.message);
   }
   const files = workflows(root, errors);
-  const checks = evidence(files);
+  const checks = evidence(files, projects);
   for (const name of [
     'README.md',
     'LICENSE',

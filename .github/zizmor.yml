@@ -28,6 +28,7 @@ rules:
       - example-app.yml
       - action.yml
       - javascript-first-example.yml
+      - native.yml
       - links.yml
       - security.yml
       - workflows.yml

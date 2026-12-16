@@ -141,3 +141,9 @@ vite.config.ts.timestamp-*
 
 # jscpd reports
 reports/
+
+# Native client build output
+/rust/target/
+/python/__pycache__/
+/csharp/bin/
+/csharp/obj/

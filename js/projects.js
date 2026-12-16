@@ -134,9 +134,13 @@ export function configure(root = '.', config) {
   }
   const seen = new Set();
   return settings.projects.map((project) => {
-    checkKeys(project, ['path', 'language', 'steps']);
+    checkKeys(project, ['path', 'language', 'steps', 'inherit']);
     const { path, language, steps = {} } = project;
-    if (!Object.hasOwn(profiles, language) || typeof path !== 'string') {
+    if (
+      typeof language !== 'string' ||
+      !Object.hasOwn(profiles, language) ||
+      typeof path !== 'string'
+    ) {
       throw new Error('Expected supported language and project path');
     }
     const id = `${language}:${path}`;
@@ -146,8 +150,14 @@ export function configure(root = '.', config) {
     seen.add(id);
     const names = readdirSync(safePath(root, path));
     validateSteps(steps);
-    const resolved = { ...defaults(language, names), ...steps };
-    if (!resolved.test.length) {
+    if (project.inherit !== undefined && typeof project.inherit !== 'boolean') {
+      throw new Error('Expected boolean inherit');
+    }
+    const resolved = {
+      ...(project.inherit === false ? {} : defaults(language, names)),
+      ...steps,
+    };
+    if (!resolved.test?.length) {
       throw new Error(`Missing test for ${id}`);
     }
     return { id, language, path, steps: resolved };
@@ -177,7 +187,14 @@ function scope(project, projects, changed) {
 
 export function plan(root = '.', options = {}) {
   const projects = configure(root, options.config);
-  return projects.flatMap((project) => {
+  const targets =
+    options.project === undefined
+      ? projects
+      : projects.filter((p) => p.id === options.project);
+  if (!targets.length) {
+    throw new Error('Unknown project');
+  }
+  return targets.flatMap((project) => {
     const level = scope(project, projects, options.changed);
     const selected =
       level === 2

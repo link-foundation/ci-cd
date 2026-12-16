@@ -1,0 +1,97 @@
+{
+  "translator": {
+    "commit": "110449b7430466d9701c3b14ba2c82ac9f2c2ceb",
+    "version": "0.31.3",
+    "integrity": "sha512-sK8droiJkjg2v/iuKCr29hUri2k4gwMkPC7t8woHiiZomyPP5lz2lll3/pfn27f5vvXpR6Fxdr/GSGAsQnjprg=="
+  },
+  "lock": "229632b76bc44c4d029115b0852eabd5c0c45fb0653048f7bda6a23961b6702a",
+  "evidence": {
+    "parity/inventory.json": "40c8581ff6a04ba8da433059cf6187bafb3d37656712c67f096ae282f3bf7b0f",
+    "parity/test.mjs": "4f9f3688ff2ca69eed074ad576fed8b41a92e3b17e09f7a39995e0641c612263",
+    "parity/cases.json": "87f0865854fb05742a0d2bfcc6aaec6428a90b9c0dd6f1ca0f85931f42174565",
+    "ci-cd.json": "d48f32f86a4bbcbadc389387107499bdace518d4d8aea642649f60e8fb4080f4",
+    "python/ci_cd.py": "5776e048c9275de0d1c95e62bf1f1355bf9d7dc3ca54dc8d338651c1738209a0",
+    "go/client.go": "3c9aebed213d1b0dfda451cce84347788ae15b6e158db95fcb4b6c5eaf87a243",
+    "go/cmd/ci-cd/main.go": "831e53cbcbf102984bdf28633af115894f0a23638ebfb989db34ce36df1159c7",
+    "rust/src/lib.rs": "4e6648f4876055e79648dd6088bdaaafa5bf299a9222a07110026d5de05ca0ee",
+    "rust/src/main.rs": "34812c762798cad2de839074435ca6b8b38aeaa4849b677e08d9a2e365dd6445",
+    "cpp/ci_cd.h": "a9072e5d380688626e562d72e110432ce1161a501e16d40f5d7eac7a0eeb4cea",
+    "cpp/main.c": "99e84adc4d8608ad12ac60a62b22896be7a56b2af448f396c5aca361fc4e4e65",
+    "java/CiCd.java": "36cc6f7733391d782c6875ee174b2f37f2dc347619e3570bba84b31e499b91a0",
+    "kotlin/CiCd.kt": "35e9060f2c773b1bd8a5c70ffb918469814bc4c80da8152541ad57fd045899ff",
+    "csharp/CiCd.cs": "34efecada6ef2ecc638ff841de30c65ad167c1f7e813d4dac305f69ee95a81e4",
+    "swift/CiCd.swift": "90bf109d2fdd2ffafccbd7cd4850f97e5fb5e17830fbb2c2d51dfbc3091e04b6",
+    "swift/main.swift": "45bc073a57a38a754298bab22ad2939abb70bbae605f83477170ea599912a677",
+    "php/CiCd.php": "6df8bec93cc71c63b86adfc63db39beb54b05fd0a6655cd1e11fcae48517c880"
+  },
+  "generator": "ea311c05727a2987ddf55c6cc3f1bb5fb8916daf34042ae53eecb40d9bdad294",
+  "source": "58247e3b1df98478b61224ce33e57369a082ec5f532bc782e489831558c2e365",
+  "targets": {
+    "python": {
+      "path": "python/policy.py",
+      "sha256": "c4ea877aec2e3a29d87b4424eca2ce20cf22eba37c3d9d9f4f9a9935b35fba5c"
+    },
+    "rust": {
+      "path": "rust/src/policy.rs",
+      "sha256": "874e697d35331dafc1cd43ac6f91c31ccb2629933e0c88795a815ae868b36010"
+    },
+    "go": {
+      "path": "go/policy.go",
+      "sha256": "5163e3a00b44410fe7871840d7aca9de6a4f13f6784a222441ed892a71ca8a66"
+    },
+    "cpp": {
+      "path": "cpp/policy.h",
+      "sha256": "aef68a7cff17be3fa0397b6a1d90534ca0f592c49ca949b644b7bfd7c338a67d"
+    },
+    "csharp": {
+      "path": "csharp/Policy.cs",
+      "sha256": "3044b71700b164e52bfc215934f4e63ff57b9a18f157c93cd77b10ca437028a6"
+    },
+    "java": {
+      "path": "java/Policy.java",
+      "sha256": "155656cc1c195b2f327959752b5c7feeb41848182b6988547dd5adc6d4bf71fa"
+    },
+    "kotlin": {
+      "path": "kotlin/Policy.kt",
+      "sha256": "39b551120d536b58c2441ed55723bb37a4af56c995fbfc1d7501f3bb70e2cd4d"
+    },
+    "swift": {
+      "path": "swift/Policy.swift",
+      "sha256": "66041e4c0aab19a3cd48f74c00743db335be2de9e6d35c7dd949514425108929"
+    },
+    "php": {
+      "path": "php/Policy.php",
+      "sha256": "bdef86df263d61a02259c244d122aa3c929e83bafae2628e30b850a12460d6a1"
+    }
+  },
+  "sharedRuntime": {
+    "bin/ci-cd.js": {
+      "sha256": "6ef1fa2cd035a1285d6849da7a050805ae2a4d46bddebc0e65409e22bc3b58f2",
+      "reason": "Unexpected character \"^\" (line 23)"
+    },
+    "js/index.js": {
+      "sha256": "5dda6ce9ca47f9d19234d3eaa12c37e2f50439b03003769827d9c075f45149e8",
+      "reason": "Unexpected \"./policy.js\" after statement (line 1)"
+    },
+    "js/projects.js": {
+      "sha256": "fe6e03381c22a603b45b50c954475f8f9c0d1395bf69e3a96d2e7cb95569c2c4",
+      "reason": "Unexpected character \"^\" (line 176)"
+    },
+    "js/catalog.js": {
+      "sha256": "dff84d8213d595502ef118fc2c8ce87ad7b6c83db74d8d1db827f649bb8ed9f6",
+      "reason": "Unexpected \"const\" after statement (line 3)"
+    },
+    "js/diagnostics.js": {
+      "sha256": "65e7d3d1bcaeacfc86fa8b8bf341a27d70bee4b7769a0be15f1f585971c056dd",
+      "reason": "Unexpected \"{\" in expression (line 7)"
+    },
+    "js/migration.js": {
+      "sha256": "129e52c228f217f9d54e5e43eb2522e8bb39cef49d8228da4e0054d3632c4c08",
+      "reason": "Unexpected character \"^\" (line 13)"
+    },
+    "js/run.js": {
+      "sha256": "39bc489165ceea648f3f924ef79cd973469b7337c19ae1fa9298ab8e4a439a7d",
+      "reason": "Unexpected character \"^\" (line 37)"
+    }
+  }
+}

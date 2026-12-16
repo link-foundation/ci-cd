@@ -1,0 +1,69 @@
+{
+  "projects": [
+    {
+      "language": "js",
+      "path": "js",
+      "inherit": false,
+      "steps": { "test": [["node", "../parity/test.mjs", "js"]] }
+    },
+    {
+      "language": "python",
+      "path": "python",
+      "inherit": false,
+      "steps": { "test": [["node", "../parity/test.mjs", "python"]] }
+    },
+    {
+      "language": "go",
+      "path": "go",
+      "inherit": false,
+      "steps": { "test": [["node", "../parity/test.mjs", "go"]] }
+    },
+    {
+      "language": "rust",
+      "path": "rust",
+      "inherit": false,
+      "steps": { "test": [["node", "../parity/test.mjs", "rust"]] }
+    },
+    {
+      "language": "cpp",
+      "path": "cpp",
+      "inherit": false,
+      "steps": {
+        "test": [
+          ["node", "../parity/test.mjs", "c"],
+          ["node", "../parity/test.mjs", "cpp"]
+        ]
+      }
+    },
+    {
+      "language": "java",
+      "path": "java",
+      "inherit": false,
+      "steps": { "test": [["node", "../parity/test.mjs", "java"]] }
+    },
+    {
+      "language": "kotlin",
+      "path": "kotlin",
+      "inherit": false,
+      "steps": { "test": [["node", "../parity/test.mjs", "kotlin"]] }
+    },
+    {
+      "language": "csharp",
+      "path": "csharp",
+      "inherit": false,
+      "steps": { "test": [["node", "../parity/test.mjs", "csharp"]] }
+    },
+    {
+      "language": "swift",
+      "path": "swift",
+      "inherit": false,
+      "steps": { "test": [["node", "../parity/test.mjs", "swift"]] }
+    },
+    {
+      "language": "php",
+      "path": "php",
+      "inherit": false,
+      "steps": { "test": [["node", "../parity/test.mjs", "php"]] }
+    }
+  ]
+}

@@ -1,0 +1,4 @@
+(pipeline-status (failed integer) (pending integer) (passed integer) (returns integer))
+(change-scope (shared integer) (local integer) (docs integer) (returns integer))
+(release-decision (trusted integer) (changes integer) (status integer) (returns integer))
+(version-bump (major integer) (minor integer) (patch integer) (returns integer))

@@ -26,6 +26,7 @@ export type Steps = Partial<Record<Stage, string[][]>>;
 export interface Project {
   language: Language;
   path: string;
+  inherit?: boolean;
   steps?: Steps;
 }
 export interface Config {
@@ -33,6 +34,7 @@ export interface Config {
 }
 export interface Options {
   config?: Config;
+  project?: string;
   changed?: string[];
 }
 export interface Command {
@@ -53,7 +55,7 @@ export function discover(root?: string): Project[];
 export function configure(
   root?: string,
   config?: Config
-): Array<Required<Project> & { id: string }>;
+): Array<(Project & { steps: Steps }) & { id: string }>;
 export function plan(root?: string, options?: Options): Command[];
 export function diagnose(root?: string): Report;
 export function links(report: Report): string;

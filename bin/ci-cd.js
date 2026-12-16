@@ -6,7 +6,7 @@ const help = `ci-cd <command> [--root DIR]
   discover                          list language roots
   doctor [--json | --lino] [--strict]  show current capabilities and gaps
   migrate --ref SHA [--apply | --check]  preview, install or check workflow
-  plan | run [--changed PATH]...    inspect or run configured checks
+  plan | run [--project ID] [--changed PATH]...    inspect or run configured checks
   deliver                           preflight, check and publish/deploy on a default-branch push
   policy NAME A B C                 evaluate pipelineStatus, versionBump, changeScope or releaseDecision`;
 function policy(args) {
@@ -38,6 +38,21 @@ function doctor(root, options) {
   }
   return options.json ? report : ci.checklist(report);
 }
+function validateOptions(command, options) {
+  const flags = new Map([
+    ['migrate', ['ref', 'apply', 'check']],
+    ['doctor', ['json', 'lino', 'strict']],
+    ['run', ['project', 'changed']],
+    ['plan', ['project', 'changed']],
+  ]);
+  const allowed = ['root', ...(flags.get(command) ?? [])];
+  if (
+    Object.keys(options).some((name) => !allowed.includes(name)) ||
+    (options.lino && options.json)
+  ) {
+    throw new Error(help);
+  }
+}
 function main() {
   const {
     positionals: [command, ...args],
@@ -46,6 +61,7 @@ function main() {
     allowPositionals: true,
     options: {
       root: { type: 'string' },
+      project: { type: 'string' },
       ref: { type: 'string' },
       changed: { type: 'string', multiple: true },
       ...Object.fromEntries(
@@ -59,6 +75,7 @@ function main() {
   if (options.help || !command) {
     return help;
   }
+  validateOptions(command, options);
   if (command === 'policy') {
     return policy(args);
   }

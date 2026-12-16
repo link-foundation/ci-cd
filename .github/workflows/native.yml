@@ -1,0 +1,53 @@
+name: Native CI/CD clients
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+env:
+  GIT_CONFIG_COUNT: '1'
+  GIT_CONFIG_KEY_0: init.defaultBranch
+  GIT_CONFIG_VALUE_0: main
+
+jobs:
+  javascript-first:
+    uses: ./.github/workflows/javascript-first-gate.yml
+    with:
+      rust-template-applied: true
+      source-sha: ${{ github.sha }}
+      javascript-command: npm ci --ignore-scripts --no-audit --no-fund && node --test tests/pipeline.test.js && node parity/test.mjs js
+      parity-command: node parity/check.mjs
+      translation-command: node parity/generate.mjs --check
+
+  native:
+    name: Native ${{ matrix.language }}
+    needs: [javascript-first]
+    if: needs.javascript-first.result == 'success' && needs.javascript-first.outputs.tested-sha == github.sha
+    strategy:
+      fail-fast: false
+      matrix:
+        language: [rust, go, python, java, kotlin, csharp, php, cpp, swift]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    concurrency:
+      group: check-${{ github.workflow }}-${{ (github.event_name == 'pull_request' && github.event.action == 'synchronize' && github.ref) || (github.event_name == 'push' && github.sha) || github.run_id }}-${{ matrix.language }}
+      cancel-in-progress: ${{ github.event_name == 'pull_request' && github.event.action == 'synchronize' }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: ${{ needs.javascript-first.outputs.tested-sha }}
+          persist-credentials: false
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1
+        with:
+          node-version: '24'
+          package-manager-cache: false
+      - name: Run shared checks and native parity
+        env:
+          LANGUAGE: ${{ matrix.language }}
+        run: |
+          bash scripts/run-with-budget-warning.sh 210 "Pipeline runtime install" npm ci --omit=dev --ignore-scripts --no-audit --no-fund
+          node bin/ci-cd.js run --project "$LANGUAGE:$LANGUAGE"
