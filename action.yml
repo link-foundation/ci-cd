@@ -15,6 +15,10 @@ inputs:
     description: Project directory in the checkout
     required: false
     default: '.'
+outputs:
+  results:
+    description: Named outputs written by the task, as a JSON object
+    value: ${{ toJSON(steps.pipeline.outputs) }}
 runs:
   using: composite
   steps:
@@ -27,6 +31,7 @@ runs:
       working-directory: ${{ github.action_path }}
       run: npm ci --omit=dev --ignore-scripts --no-audit --no-fund
     - name: Run requested pipeline checks
+      id: pipeline
       shell: bash
       env:
         FAMILY: ${{ inputs.language }}

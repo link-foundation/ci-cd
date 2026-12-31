@@ -109,6 +109,13 @@ it('runs the real changeset reader without a scripts tree and preserves Actions 
     put('.changeset/note.md', "---\n'demo': minor\n---\n\nFeature\n");
     put('.changeset/other.md', "---\n'other': patch\n---\n\nOther\n");
     const output = join(root, 'output');
+    const action = parse(readFileSync('action.yml', 'utf8'));
+    const step = action.runs.steps.find(({ id }) => id === 'pipeline');
+    assert.equal(
+      action.outputs.results.value,
+      '${{ toJSON(steps.pipeline.outputs) }}'
+    );
+    assert.ok(step.run.includes('--argv="$ARGS" -- "$FAMILY" "$TASK"'));
     assert.match(
       cli(['task', 'js', 'check-changesets'], 0, { GITHUB_OUTPUT: output }),
       /changeset_count=1/
