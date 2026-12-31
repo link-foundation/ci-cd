@@ -37,17 +37,16 @@ function windowsSymlinkSkipReason() {
 const symlinkSkipReason = windowsSymlinkSkipReason();
 
 describe('publishable package metadata', () => {
-  it('uses the real link-foundation example package name', () => {
-    expect(packageJson.name).toBe('@link-foundation/example-package-name');
+  it('uses the CI/CD package name', () => {
+    expect(packageJson.name).toBe('@link-foundation/ci-cd');
     expect(packageJson.publishConfig).toEqual({ access: 'public' });
-    expect(lockJson.name).toBe('@link-foundation/example-package-name');
-    expect(lockJson.packages[''].name).toBe(
-      '@link-foundation/example-package-name'
-    );
+    expect(lockJson.name).toBe('@link-foundation/ci-cd');
+    expect(lockJson.packages[''].name).toBe('@link-foundation/ci-cd');
   });
 
   it('defines a globally installable CLI command', () => {
     expect(packageJson.bin).toEqual({
+      'ci-cd': './bin/ci-cd.js',
       'example-package-name': './bin/example-package-name.js',
     });
     expect(existsSync('bin/example-package-name.js')).toBe(true);
@@ -102,6 +101,7 @@ describe('publishable package metadata', () => {
   it('publishes only the package runtime surface', () => {
     expect(packageJson.files).toEqual([
       'bin/',
+      'js/',
       'src/',
       'CHANGELOG.md',
       'LICENSE',

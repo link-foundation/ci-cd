@@ -1,0 +1,131 @@
+{
+  "translator": {
+    "commit": "110449b7430466d9701c3b14ba2c82ac9f2c2ceb",
+    "version": "0.31.3",
+    "integrity": "sha512-sK8droiJkjg2v/iuKCr29hUri2k4gwMkPC7t8woHiiZomyPP5lz2lll3/pfn27f5vvXpR6Fxdr/GSGAsQnjprg=="
+  },
+  "lock": "8f6206168ba0adc1f79bcfeafd83b982d111e6dc1a74da92df9322e82f4ef921",
+  "evidence": {
+    "parity/inventory.json": "8c69c81735eebb219af7c7e14a19b75b752c6b58a5f5de34c126aede063a8768",
+    "parity/dependencies.mjs": "961e92615e9dcf8895f914cf87c042615b004e45242756c252fa9274ccbb9eec",
+    "parity/test.mjs": "b222e4954aa7f594fe7e842d27ccbdb85dde9a999d1d07f806072ee7fe65c16b",
+    "parity/cases.json": "87f0865854fb05742a0d2bfcc6aaec6428a90b9c0dd6f1ca0f85931f42174565",
+    "ci-cd.json": "d48f32f86a4bbcbadc389387107499bdace518d4d8aea642649f60e8fb4080f4",
+    "js/templates/index.json": "4187d24b2f0f1a1507169809b96c4c72192520ca14c455764807341825994041",
+    "js/index.d.ts": "c2e5cedae7a2147e4011859450f591bc2f6186a9ee99c3d9a27b12f36f1fba79",
+    "tests/template-tasks.test.js": "8f6b13bd71bfbb3cd7479995d08d335e7590afbc4b7b780396c8005ac660a1f9",
+    "examples/template-clients/Task.cs": "f3e14911c4d1e6d2e49bdbc430dd006e7a1951952aaed0a0c1656e55355b2527",
+    "examples/template-clients/Task.csproj": "c424770de38693a706e596574189adbcdc2391200b53521a0083a28e23ff1730",
+    "examples/template-clients/Task.java": "8133e29348d1fe27989fdcc3d4d273da2b2f5707e7c283c6768bed4ba8a5fc07",
+    "examples/template-clients/Task.kt": "1516d67f6f07dc68cabfcf5b246a8e4d004c0e343c862051288c806bc4704537",
+    "examples/template-clients/main.swift": "6f3060b3e9d7db61a0b9d106aabf8c30a379abe3638754a6a4d1198f21264a0e",
+    "examples/template-clients/task.c": "1f7893e3bd90afae34a6f56fb9c1de7db2df248d9712d3b89f37fae42246d38e",
+    "examples/template-clients/task.go": "aed772543fa3db8b9d40f92b4cab9a5f6949bcbb01c68cc6cd9afa8e9c1a1b6c",
+    "examples/template-clients/task.php": "2ce6a9ba72cebc0dddd7bfc96938d5fc26dd17b5660784baffdc4ab848141cb6",
+    "examples/template-clients/task.py": "02e1a4943a84df7aadd84857530059331967a0e26a8279629055a48f523266a3",
+    "examples/template-clients/task.rs": "80d6ecc6d9960d77ad019f88d740f6e20eb9764f2f084487a4922b0d2386e9a2",
+    "python/ci_cd.py": "ba3009c4f1e75f687fa479ab15215cf405d4d487c4fd3c854ce281a96bd52a3c",
+    "go/client.go": "254683530b7d0afce7ef4ca62395d0223722ae786ccec576ff49cda513602af1",
+    "go/cmd/ci-cd/main.go": "831e53cbcbf102984bdf28633af115894f0a23638ebfb989db34ce36df1159c7",
+    "rust/src/lib.rs": "55dab9fcbf04333516146100daf4cf0aa309d33f4cc194c51fc17cff89e81d84",
+    "rust/src/main.rs": "34812c762798cad2de839074435ca6b8b38aeaa4849b677e08d9a2e365dd6445",
+    "cpp/ci_cd.h": "82fb250fc44122f3c16a0914d543c328afd161d9dee9881fb35d59e7e64df83f",
+    "cpp/main.c": "99e84adc4d8608ad12ac60a62b22896be7a56b2af448f396c5aca361fc4e4e65",
+    "java/CiCd.java": "23cc2ff584082e7cda9886e1a41043c5e480c4ca2ea75a0b204fdfb063113fa6",
+    "kotlin/CiCd.kt": "67c8fe71bcc651c424ce4a87c913eaf27039c856219258733f04e227f31bb6d9",
+    "csharp/CiCd.cs": "3459e6f729df552f998c8fa1ed96f4a4574d2fa71ecbf78f00c4d6470521e854",
+    "swift/CiCd.swift": "7cdbe13aaebd09f5a7f34a7cf043375d93c72ded780547dd69ed1f3c17d821bb",
+    "swift/main.swift": "45bc073a57a38a754298bab22ad2939abb70bbae605f83477170ea599912a677",
+    "php/CiCd.php": "9501a14d7e6a5d8592f927c77221524256a271eea45f25f841d2058babfa9070"
+  },
+  "generator": "97a227e324faca83ce688e27c263c7f6ede2bc6da59f6f8ac60fc55999af0d2c",
+  "source": "58247e3b1df98478b61224ce33e57369a082ec5f532bc782e489831558c2e365",
+  "targets": {
+    "python": {
+      "path": "python/policy.py",
+      "sha256": "c4ea877aec2e3a29d87b4424eca2ce20cf22eba37c3d9d9f4f9a9935b35fba5c"
+    },
+    "rust": {
+      "path": "rust/src/policy.rs",
+      "sha256": "874e697d35331dafc1cd43ac6f91c31ccb2629933e0c88795a815ae868b36010"
+    },
+    "go": {
+      "path": "go/policy.go",
+      "sha256": "5163e3a00b44410fe7871840d7aca9de6a4f13f6784a222441ed892a71ca8a66"
+    },
+    "cpp": {
+      "path": "cpp/policy.h",
+      "sha256": "aef68a7cff17be3fa0397b6a1d90534ca0f592c49ca949b644b7bfd7c338a67d"
+    },
+    "csharp": {
+      "path": "csharp/Policy.cs",
+      "sha256": "3044b71700b164e52bfc215934f4e63ff57b9a18f157c93cd77b10ca437028a6"
+    },
+    "java": {
+      "path": "java/Policy.java",
+      "sha256": "155656cc1c195b2f327959752b5c7feeb41848182b6988547dd5adc6d4bf71fa"
+    },
+    "kotlin": {
+      "path": "kotlin/Policy.kt",
+      "sha256": "39b551120d536b58c2441ed55723bb37a4af56c995fbfc1d7501f3bb70e2cd4d"
+    },
+    "swift": {
+      "path": "swift/Policy.swift",
+      "sha256": "66041e4c0aab19a3cd48f74c00743db335be2de9e6d35c7dd949514425108929"
+    },
+    "php": {
+      "path": "php/Policy.php",
+      "sha256": "bdef86df263d61a02259c244d122aa3c929e83bafae2628e30b850a12460d6a1"
+    }
+  },
+  "sharedRuntime": {
+    "bin/ci-cd.js": {
+      "sha256": "873f03f93cfd3b69059ef40df1dec70eb2d6220fc1028dc895dfb8db474f9e87",
+      "reason": "Unexpected character \"^\" (line 28)"
+    },
+    "js/package.js": {
+      "sha256": "c77fb6593b8bfe1ad973b75d2aefc02d7a18234b39c211a963a5f2fd34338765",
+      "reason": "Unexpected \"./index.js\" after statement (line 1)"
+    },
+    "js/index.js": {
+      "sha256": "1694a6304cbb188b524dab744c0d26caa7065238cecd814aab0f4f2fd8f045ad",
+      "reason": "Unexpected \"./policy.js\" after statement (line 1)"
+    },
+    "js/projects.js": {
+      "sha256": "9ed1b20d606a548b7d82ec852e748a0281d2120ccead930977ba70db26953cde",
+      "reason": "Unexpected character \"^\" (line 186)"
+    },
+    "js/paths.js": {
+      "sha256": "cefc2eeb36e704d2212d97c8c7f6988fa45a6acf713e66d4d668feca79cf8a9b",
+      "reason": "Unexpected \"/\" in expression (line 9)"
+    },
+    "js/release.js": {
+      "sha256": "d0cd66b476aa1cfc798a55c8bbae9957b7f2d3bd4ac11e083b9cbf00b2fcd68a",
+      "reason": "Unexpected character \"^\" (line 5)"
+    },
+    "js/tasks.js": {
+      "sha256": "78886bfb4bf7681b615411c05e0e4767f0ec2b501e5931f1b809bc7d4aeac509",
+      "reason": "Unexpected character \"^\" (line 35)"
+    },
+    "js/templates.js": {
+      "sha256": "d6942df335708e1c2bbb4e135062b9bee93dc804a68e30ed290cfabf9582a4a1",
+      "reason": "Unexpected character \"^\" (line 85)"
+    },
+    "js/catalog.js": {
+      "sha256": "dff84d8213d595502ef118fc2c8ce87ad7b6c83db74d8d1db827f649bb8ed9f6",
+      "reason": "Unexpected \"const\" after statement (line 3)"
+    },
+    "js/diagnostics.js": {
+      "sha256": "bc14497a3b3c483f5bb5abe4ebc3c798a0155e2fd2ec780bae925c9957a5783d",
+      "reason": "Unterminated text literal (line 10)"
+    },
+    "js/migration.js": {
+      "sha256": "129e52c228f217f9d54e5e43eb2522e8bb39cef49d8228da4e0054d3632c4c08",
+      "reason": "Unexpected character \"^\" (line 13)"
+    },
+    "js/run.js": {
+      "sha256": "6d937529b21e40a3a8c1520c09b5da1edc52267c138817cd7bb708140825df24",
+      "reason": "Unexpected character \"^\" (line 53)"
+    }
+  }
+}

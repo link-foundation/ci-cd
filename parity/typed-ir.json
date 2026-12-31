@@ -1,0 +1,319 @@
+{
+  "kind": "Program",
+  "comments": [],
+  "imports": [],
+  "functions": [
+    {
+      "kind": "Function",
+      "name": "pipeline-status",
+      "parameters": [
+        { "name": "failed", "type": "integer" },
+        { "name": "pending", "type": "integer" },
+        { "name": "passed", "type": "integer" }
+      ],
+      "returnType": "integer",
+      "body": {
+        "kind": "Block",
+        "statements": [
+          {
+            "kind": "If",
+            "condition": {
+              "kind": "Binary",
+              "operator": "greater",
+              "left": { "kind": "Name", "name": "failed", "type": "integer" },
+              "right": { "kind": "Number", "value": 0, "type": "integer" },
+              "type": "boolean"
+            },
+            "then": {
+              "kind": "Block",
+              "statements": [
+                {
+                  "kind": "Return",
+                  "value": { "kind": "Number", "value": 1, "type": "integer" }
+                }
+              ]
+            }
+          },
+          {
+            "kind": "If",
+            "condition": {
+              "kind": "Binary",
+              "operator": "greater",
+              "left": { "kind": "Name", "name": "pending", "type": "integer" },
+              "right": { "kind": "Number", "value": 0, "type": "integer" },
+              "type": "boolean"
+            },
+            "then": {
+              "kind": "Block",
+              "statements": [
+                {
+                  "kind": "Return",
+                  "value": { "kind": "Number", "value": 2, "type": "integer" }
+                }
+              ]
+            }
+          },
+          {
+            "kind": "If",
+            "condition": {
+              "kind": "Binary",
+              "operator": "greater",
+              "left": { "kind": "Name", "name": "passed", "type": "integer" },
+              "right": { "kind": "Number", "value": 0, "type": "integer" },
+              "type": "boolean"
+            },
+            "then": {
+              "kind": "Block",
+              "statements": [
+                {
+                  "kind": "Return",
+                  "value": { "kind": "Number", "value": 0, "type": "integer" }
+                }
+              ]
+            }
+          },
+          {
+            "kind": "Return",
+            "value": { "kind": "Number", "value": 3, "type": "integer" }
+          }
+        ]
+      },
+      "comments": [],
+      "blankAfter": true
+    },
+    {
+      "kind": "Function",
+      "name": "change-scope",
+      "parameters": [
+        { "name": "shared", "type": "integer" },
+        { "name": "local", "type": "integer" },
+        { "name": "docs", "type": "integer" }
+      ],
+      "returnType": "integer",
+      "body": {
+        "kind": "Block",
+        "statements": [
+          {
+            "kind": "If",
+            "condition": {
+              "kind": "Binary",
+              "operator": "greater",
+              "left": { "kind": "Name", "name": "shared", "type": "integer" },
+              "right": { "kind": "Number", "value": 0, "type": "integer" },
+              "type": "boolean"
+            },
+            "then": {
+              "kind": "Block",
+              "statements": [
+                {
+                  "kind": "Return",
+                  "value": { "kind": "Number", "value": 2, "type": "integer" }
+                }
+              ]
+            }
+          },
+          {
+            "kind": "If",
+            "condition": {
+              "kind": "Binary",
+              "operator": "greater",
+              "left": { "kind": "Name", "name": "local", "type": "integer" },
+              "right": { "kind": "Number", "value": 0, "type": "integer" },
+              "type": "boolean"
+            },
+            "then": {
+              "kind": "Block",
+              "statements": [
+                {
+                  "kind": "Return",
+                  "value": { "kind": "Number", "value": 2, "type": "integer" }
+                }
+              ]
+            }
+          },
+          {
+            "kind": "If",
+            "condition": {
+              "kind": "Binary",
+              "operator": "greater",
+              "left": { "kind": "Name", "name": "docs", "type": "integer" },
+              "right": { "kind": "Number", "value": 0, "type": "integer" },
+              "type": "boolean"
+            },
+            "then": {
+              "kind": "Block",
+              "statements": [
+                {
+                  "kind": "Return",
+                  "value": { "kind": "Number", "value": 1, "type": "integer" }
+                }
+              ]
+            }
+          },
+          {
+            "kind": "Return",
+            "value": { "kind": "Number", "value": 0, "type": "integer" }
+          }
+        ]
+      },
+      "comments": [],
+      "blankAfter": true
+    },
+    {
+      "kind": "Function",
+      "name": "release-decision",
+      "parameters": [
+        { "name": "trusted", "type": "integer" },
+        { "name": "changes", "type": "integer" },
+        { "name": "status", "type": "integer" }
+      ],
+      "returnType": "integer",
+      "body": {
+        "kind": "Block",
+        "statements": [
+          {
+            "kind": "If",
+            "condition": {
+              "kind": "Binary",
+              "operator": "notEqual",
+              "left": { "kind": "Name", "name": "trusted", "type": "integer" },
+              "right": { "kind": "Number", "value": 1, "type": "integer" },
+              "type": "boolean"
+            },
+            "then": {
+              "kind": "Block",
+              "statements": [
+                {
+                  "kind": "Return",
+                  "value": { "kind": "Number", "value": 0, "type": "integer" }
+                }
+              ]
+            }
+          },
+          {
+            "kind": "If",
+            "condition": {
+              "kind": "Binary",
+              "operator": "less",
+              "left": { "kind": "Name", "name": "changes", "type": "integer" },
+              "right": { "kind": "Number", "value": 1, "type": "integer" },
+              "type": "boolean"
+            },
+            "then": {
+              "kind": "Block",
+              "statements": [
+                {
+                  "kind": "Return",
+                  "value": { "kind": "Number", "value": 0, "type": "integer" }
+                }
+              ]
+            }
+          },
+          {
+            "kind": "If",
+            "condition": {
+              "kind": "Binary",
+              "operator": "notEqual",
+              "left": { "kind": "Name", "name": "status", "type": "integer" },
+              "right": { "kind": "Number", "value": 0, "type": "integer" },
+              "type": "boolean"
+            },
+            "then": {
+              "kind": "Block",
+              "statements": [
+                {
+                  "kind": "Return",
+                  "value": { "kind": "Number", "value": 0, "type": "integer" }
+                }
+              ]
+            }
+          },
+          {
+            "kind": "Return",
+            "value": { "kind": "Number", "value": 1, "type": "integer" }
+          }
+        ]
+      },
+      "comments": [],
+      "blankAfter": true
+    },
+    {
+      "kind": "Function",
+      "name": "version-bump",
+      "parameters": [
+        { "name": "major", "type": "integer" },
+        { "name": "minor", "type": "integer" },
+        { "name": "patch", "type": "integer" }
+      ],
+      "returnType": "integer",
+      "body": {
+        "kind": "Block",
+        "statements": [
+          {
+            "kind": "If",
+            "condition": {
+              "kind": "Binary",
+              "operator": "greater",
+              "left": { "kind": "Name", "name": "major", "type": "integer" },
+              "right": { "kind": "Number", "value": 0, "type": "integer" },
+              "type": "boolean"
+            },
+            "then": {
+              "kind": "Block",
+              "statements": [
+                {
+                  "kind": "Return",
+                  "value": { "kind": "Number", "value": 3, "type": "integer" }
+                }
+              ]
+            }
+          },
+          {
+            "kind": "If",
+            "condition": {
+              "kind": "Binary",
+              "operator": "greater",
+              "left": { "kind": "Name", "name": "minor", "type": "integer" },
+              "right": { "kind": "Number", "value": 0, "type": "integer" },
+              "type": "boolean"
+            },
+            "then": {
+              "kind": "Block",
+              "statements": [
+                {
+                  "kind": "Return",
+                  "value": { "kind": "Number", "value": 2, "type": "integer" }
+                }
+              ]
+            }
+          },
+          {
+            "kind": "If",
+            "condition": {
+              "kind": "Binary",
+              "operator": "greater",
+              "left": { "kind": "Name", "name": "patch", "type": "integer" },
+              "right": { "kind": "Number", "value": 0, "type": "integer" },
+              "type": "boolean"
+            },
+            "then": {
+              "kind": "Block",
+              "statements": [
+                {
+                  "kind": "Return",
+                  "value": { "kind": "Number", "value": 1, "type": "integer" }
+                }
+              ]
+            }
+          },
+          {
+            "kind": "Return",
+            "value": { "kind": "Number", "value": 0, "type": "integer" }
+          }
+        ]
+      },
+      "comments": []
+    }
+  ],
+  "main": { "kind": "Block", "statements": [] }
+}

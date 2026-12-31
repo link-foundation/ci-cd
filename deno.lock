@@ -3,12 +3,14 @@
   "specifiers": {
     "npm:@changesets/cli@^3.0.3": "3.0.3",
     "npm:@eslint/js@^10.0.1": "10.0.1_eslint@10.13.0",
+    "npm:@link-foundation/universal-translator@0.31.3": "0.31.3",
     "npm:command-stream@2.4.0": "2.4.0",
     "npm:eslint-config-prettier@^10.1.8": "10.1.8_eslint@10.13.0",
     "npm:eslint-plugin-prettier@^5.5.4": "5.5.6_eslint@10.13.0_eslint-config-prettier@10.1.8_prettier@3.8.4",
     "npm:eslint@^10.13.0": "10.13.0",
     "npm:husky@^9.1.7": "9.1.7",
     "npm:jscpd@^5.4.0": "5.4.0",
+    "npm:links-notation@0.31.8": "0.31.8",
     "npm:lino-arguments@0.4.0": "0.4.0",
     "npm:lint-staged@^16.4.0": "16.4.0",
     "npm:prettier@^3.6.2": "3.8.4",
@@ -253,8 +255,8 @@
     "@humanwhocodes/retry@0.4.3": {
       "integrity": "sha512-bV0Tgo9K4hfPCek+aMAn81RppFKv2ySDQeMoSZuvTASywNTnVJCArCZE2FWqpvIatKu7VMRLWlR1EazvVhDyhQ=="
     },
-    "@isaacs/nonrecursive-glob-match@1.1.0": {
-      "integrity": "sha512-GPm/Dbvk5RLmhRnxXIa7nTpK0xtl4E0wj0MslsuNiJ1FIROU+2+9lgUC/dgF7Ey4QCWhfEsgxilMRMCdHPfDfw=="
+    "@isaacs/nonrecursive-glob-match@1.1.14": {
+      "integrity": "sha512-eqjzNmPw1AyLqUOgS+CPLPCYk05vmZ1yXZeUg+Mv0Fg2YTCtPWVT87/Mf9Ybmhdvp4MSpUQofsme45w6pj+p9Q=="
     },
     "@keyv/bigmap@1.3.1_keyv@5.6.0": {
       "integrity": "sha512-WbzE9sdmQtKy8vrNPa9BRnwZh5UF4s1KTmSK0KUVLo3eff5BlQNNWDnFOouNpKfPKDnms9xynJjsMYjMaT/aFQ==",
@@ -266,6 +268,17 @@
     },
     "@keyv/serialize@1.1.1": {
       "integrity": "sha512-dXn3FZhPv0US+7dtJsIi2R+c7qWYiReoEh5zUntWCf4oSpMNib8FDhSoed6m3QyZdx5hK7iLFkYk3rNxwt8vTA=="
+    },
+    "@link-foundation/universal-translator@0.31.3": {
+      "integrity": "sha512-sK8droiJkjg2v/iuKCr29hUri2k4gwMkPC7t8woHiiZomyPP5lz2lll3/pfn27f5vvXpR6Fxdr/GSGAsQnjprg==",
+      "dependencies": [
+        "@noble/hashes",
+        "links-notation@0.31.8",
+        "lino-arguments@0.4.1",
+        "web-tree-sitter"
+      ],
+      "scripts": true,
+      "bin": true
     },
     "@manypkg/find-root@3.1.0": {
       "integrity": "sha512-BcSqCyKhBVZ5YkSzOiheMCV41kqAFptW6xGqYSTjkVTl9XQpr+pqHhwgGCOHQtjDCv7Is6EFyA14Sm5GVbVABA==",
@@ -287,6 +300,9 @@
         "tinyglobby",
         "yaml"
       ]
+    },
+    "@noble/hashes@1.8.0": {
+      "integrity": "sha512-jCs9ldd7NwzpgXDIf6P3+NrHh9/sD6CQdxHyjQI+h/6rDNo88ypBxxz45UDuZHz9r3tNz7N/VInSVoVdtXEI4A=="
     },
     "@pkgr/core@0.3.6": {
       "integrity": "sha512-SEeaJLb3qBNF/OaXnaR1NmmBbFYk1zC0ZH/52fATcRPLFg/p791YrcyFFy44Bo9sLaGuSuLp5Q6axbb/O+v/RA=="
@@ -423,8 +439,8 @@
     "balanced-match@4.0.4": {
       "integrity": "sha512-BLrgEcRTwX2o6gGxGOCNyMvGSp35YofuYzw9h1IMTRmKqttAZZVU67bdb9Pr2vUHA8+j3i2tJfjO6C6+4myGTA=="
     },
-    "brace-expansion@5.1.2": {
-      "integrity": "sha512-ELhY3JEerIBbhgW+rh0/8glkZAaMqn1x3BAvp3yTULSEGozMK/5PT6WTdBgsdvJqwwmv7MAQNOydfYbvK1Vgfw==",
+    "brace-expansion@5.1.6": {
+      "integrity": "sha512-5lEFQ+l0ycwynRkc7f9Cny32Pe2tmBvE2G7qtlXR+bFo270j9N0v5pUDuJQDzbzFPwVjEEijs70FMeAnv4bsSw==",
       "dependencies": [
         "balanced-match"
       ]
@@ -871,11 +887,23 @@
     "links-notation@0.27.1": {
       "integrity": "sha512-fTmzw/t3AHRTYhR6Ry8hCHzf0eroYGEH/8JsC7FALyGtWxQE0cHdp4YuZnMXqKqmcpMWWiTWoQiIo1D5AvsbQA=="
     },
+    "links-notation@0.31.8": {
+      "integrity": "sha512-jUGSCZEqlRV4NkofLMfD2eziJBz86kG/QfqoOCcYXEMh+e4JWba5Wc+4gJKD1Pi6TqlrBMJSerBRj7P6n/f9ig=="
+    },
     "lino-arguments@0.4.0": {
       "integrity": "sha512-pdsrPxmZYHu5Hy1w2JRoXnydrc5UGvjWe+NvPO9k0MvrMVXzeSiuqJsKToNqoCZ7pQy/fbkEBgbn1x4lWOEQxg==",
       "dependencies": [
         "getenv",
         "links-notation@0.27.1",
+        "lino-env",
+        "yargs"
+      ]
+    },
+    "lino-arguments@0.4.1": {
+      "integrity": "sha512-ebJMxoR5RZIkCGCFIobRMjZ0JUECwIYXSE++wiQLuWhMcy1Rz2Z83no7PEF6YR/wcRbZULnvUtnPv0gShaviFQ==",
+      "dependencies": [
+        "getenv",
+        "links-notation@0.31.8",
         "lino-env",
         "yargs"
       ]
@@ -928,8 +956,8 @@
     "mimic-function@5.0.1": {
       "integrity": "sha512-VP79XUPxV2CigYP3jWwAUFSku2aKqBH7uTAapFWCBqutsbmDo96KY5o8uh6U+/YSIn5OxJnXp73beVkpqMIGhA=="
     },
-    "minimatch@11.0.10": {
-      "integrity": "sha512-L3/cjhQ5E6lft0VCp/2mO3Ic74RnutKy3rz7iGwp/6w1hKcO262g2rbfacFyw6eBig5OdI0nu5PpuA0/WQs9Tw==",
+    "minimatch@11.0.31": {
+      "integrity": "sha512-0VVQGntbs5RFfnaw6ANgBB/l2Vxwxah4TK+yhXnTkpSpnQiBksd+msHqiZj3qhn3iTwZpFWTXZPfnOQCMTtcfA==",
       "dependencies": [
         "@isaacs/nonrecursive-glob-match",
         "brace-expansion"
@@ -1046,8 +1074,8 @@
     "rfdc@1.4.1": {
       "integrity": "sha512-q1b3N5QkRUWUl7iyylaaj3kOpIT0N2i9MqIEQXP73GVsN9cw3fdx8X63cEmWhJGi2PPCF23Ijp7ktmd39rawIA=="
     },
-    "semver@7.8.5": {
-      "integrity": "sha512-Y7/KDsb8LjooZpwaqGyulO6DQlksgCncchHGk+sZIY4SBvUocMBEFH5Ur1fI4dV+Jvl0w6cjvucaIi40puRioA==",
+    "semver@7.8.6": {
+      "integrity": "sha512-9lpSSU4Mly3mrtruwLs1eLK6+gzbzqeBFwRNjIjE+9LuDpWdYctrQlQ3ej1Ilgi7gknpsTRnPoLP8DpCHqHIJw==",
       "bin": true
     },
     "shebang-command@2.0.0": {
@@ -1143,6 +1171,9 @@
         "punycode"
       ]
     },
+    "web-tree-sitter@0.27.0": {
+      "integrity": "sha512-XK08gj6RwTMQatAG7uVRP8MunqotL/XC19vHgkSPKmELgbGPBj4ECvB8haHOUnyj6ls2B8t42UTro14zxGgAHg=="
+    },
     "which-command@0.1.0": {
       "integrity": "sha512-XZyoF5/5hZtXitIwzrU4NKK+Wtbb9aB9CezUEw2Q0wlYK8NUYQxC1rRXgNueYLtBAJwXIb+/tFVk4dozciNJMA==",
       "bin": true
@@ -1198,12 +1229,14 @@
       "dependencies": [
         "npm:@changesets/cli@^3.0.3",
         "npm:@eslint/js@^10.0.1",
+        "npm:@link-foundation/universal-translator@0.31.3",
         "npm:command-stream@2.4.0",
         "npm:eslint-config-prettier@^10.1.8",
         "npm:eslint-plugin-prettier@^5.5.4",
         "npm:eslint@^10.13.0",
         "npm:husky@^9.1.7",
         "npm:jscpd@^5.4.0",
+        "npm:links-notation@0.31.8",
         "npm:lino-arguments@0.4.0",
         "npm:lint-staged@^16.4.0",
         "npm:prettier@^3.6.2",
@@ -1212,8 +1245,8 @@
       ],
       "overrides": {
         "cross-spawn": "^7.1.0",
-        "minimatch@>=7 <=11.0.7": "^11.0.8",
-        "glob@>=9 <=14.0.1": "^14.0.2"
+        "minimatch@>=7 <11.0.25": "^11.0.25",
+        "glob@>=9 <15.0.14": "15.0.14"
       }
     }
   }

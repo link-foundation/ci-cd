@@ -1,10 +1,32 @@
-# js-ai-driven-development-pipeline-template
+# Link Foundation CI/CD
 
-A comprehensive template for AI-driven JavaScript/TypeScript development with full CI/CD pipeline support.
+Shared CI/CD library, command-line tools and GitHub Action for the Link Foundation pipeline templates. The original JavaScript example API, CLI and application remain available.
 
-This repository publishes the real test package
-`@link-foundation/example-package-name` so the template release pipeline is
-validated end to end with npm trusted publishing.
+## Inspect a repository
+
+```sh
+npm ci
+node bin/ci-cd.js doctor
+node bin/ci-cd.js template js --workflow release.yml --job lint
+node bin/ci-cd.js task js check-changesets
+node bin/ci-cd.js plan --project go:go
+node bin/ci-cd.js policy pipelineStatus 0 0 3
+```
+
+Start with the [pipeline guide](docs/pipeline.md) for configuration, migration, delivery and client commands. The [live configuration](ci-cd.json) exercises JavaScript/TypeScript, Rust, Python, Go, C#, Java, C/C++, PHP, Swift and Kotlin. Each language runs native CI policies. The Node engine handles repository operations for every client.
+
+## Replace a template script
+
+A checkout with a package manifest and changesets can call the [shared action](action.yml) without maintaining the changeset reader or its imports. Replace `REVIEWED_SHA` with a full commit of this repository.
+
+```yaml
+- uses: link-foundation/ci-cd@REVIEWED_SHA
+  with:
+    language: js
+    task: check-changesets
+```
+
+See the [task guide](docs/template-tasks.md) for discovering and running language-specific tasks, using library methods, inspecting workflow jobs and comparing files against the [pinned sources](dev/log/issues/9/pulls/10/README.md). The sections below cover the JavaScript package, application example and release workflow.
 
 ## Features
 
@@ -182,7 +204,7 @@ The GitHub Actions workflow (`.github/workflows/release.yml`) implements a fast-
 
 Every CI job declares an explicit `timeout-minutes` so hung steps fail
 in minutes instead of reaching the GitHub Actions default of six hours.
-Fast checks use 5-10 minute caps, release jobs use 50 minutes, and the
+Fast checks use 5-10 minute caps, release jobs use 65 minutes, and the
 link checker uses 10 minutes for external network variance.
 
 That cap is a backstop, never the deadline: GitHub reports a job it
@@ -196,7 +218,10 @@ Individual tests are also capped inside supported runners:
 runner uses `bun test --timeout 30000`. Both bound a _single test_, not
 the suite, which is why the suite budget above exists. Deno does not
 provide a single global per-test timeout flag, so Deno tests are
-protected by their step budget and the matrix job backstop.
+protected by their step budget and the matrix job backstop. Deno reserves
+60 seconds for dependency preparation and 220 seconds for the suite.
+On Windows, CI adds `--parallel=2` to the Bun command to run two test
+files at a time within the same 200-second suite budget.
 
 See [BEST-PRACTICES.md](docs/BEST-PRACTICES.md) for detailed explanations of each practice.
 
@@ -294,7 +319,7 @@ Add regex patterns to `.lycheeignore` to exclude URLs from checks (e.g., local d
 
 After creating a repository from this template, update the package name in:
 
-1. `package.json`: replace `"@link-foundation/example-package-name"` with your package name
+1. `package.json`: replace `"@link-foundation/ci-cd"` with your package name
 2. `.changeset/config.json`: Package references
 
 Release scripts derive the package name from `package.json` at runtime, so no

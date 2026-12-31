@@ -59,6 +59,17 @@ function getStepBudgetSeconds(source, jobName) {
 }
 
 describe('CI timeout policy', () => {
+  it('reserves most of the 280s Deno budget for test execution', () => {
+    expect(
+      getStepBlock(releaseWorkflow, 'Prepare Deno test dependencies')
+    ).toContain(
+      '60 "Deno dependency preparation" deno test -A --parallel --no-run --frozen'
+    );
+    expect(getStepBlock(releaseWorkflow, 'Run tests (Deno)')).toContain(
+      '220 "Deno test suite" deno test -A --parallel'
+    );
+  });
+
   it('sets timeout-minutes for every release workflow job', () => {
     const expectedTimeouts = {
       'detect-changes': 5,
@@ -131,6 +142,12 @@ describe('CI timeout policy', () => {
     expect(releaseWorkflow).toContain('bun test --timeout 30000');
   });
 
+  it('overlaps two Bun test files on Windows within the same budget', () => {
+    expect(getStepBlock(releaseWorkflow, 'Run tests (Bun)')).toContain(
+      `200 "Bun test suite" bun test --timeout 30000 \${{ runner.os == 'Windows' && '--parallel=2' || '' }}`
+    );
+  });
+
   it('documents that the Bun flag bounds a test and not the suite', () => {
     const bunStep = getStepBlock(releaseWorkflow, 'Run tests (Bun)');
 
@@ -145,6 +162,18 @@ describe('CI timeout policy', () => {
 const MAX_BUDGET_SHARE_PERCENT = 70;
 
 describe('CI execution budgets', () => {
+  it('includes the root action install in the native job budget', () => {
+    const budgets = getStepBudgetSeconds(
+      readWorkflow('.github/workflows/native.yml'),
+      'native'
+    );
+    const install = budgets.find(
+      ({ label }) => label === 'Action runtime install'
+    );
+    expect(install.seconds).toBe(120);
+    expect(install.conditions).toEqual(["matrix.language == 'go'"]);
+  });
+
   it('lets publish and Docker waits complete their default propagation window', async () => {
     let publishWaitSeconds = 0;
     await waitForVersionOnRegistry({

@@ -1,0 +1,46 @@
+name: Link Foundation CI/CD
+description: Run configured checks or a named template task in the checked-out project
+inputs:
+  language:
+    description: Template family for a single task
+    required: false
+  task:
+    description: Task from the selected template
+    required: false
+  arguments:
+    description: JSON array of literal task arguments
+    required: false
+    default: '[]'
+  root:
+    description: Project directory in the checkout
+    required: false
+    default: '.'
+outputs:
+  results:
+    description: Named outputs written by the task, as a JSON object
+    value: ${{ toJSON(steps.pipeline.outputs) }}
+runs:
+  using: composite
+  steps:
+    - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1
+      with:
+        node-version: '24'
+        package-manager-cache: false
+    - name: Install pinned pipeline runtime
+      shell: bash
+      working-directory: ${{ github.action_path }}
+      run: bash scripts/run-with-budget-warning.sh 120 "Action runtime install" npm ci --omit=dev --ignore-scripts --no-audit --no-fund
+    - name: Run requested pipeline checks
+      id: pipeline
+      shell: bash
+      env:
+        FAMILY: ${{ inputs.language }}
+        TASK: ${{ inputs.task }}
+        ARGS: ${{ inputs.arguments }}
+        PROJECT: ${{ inputs.root }}
+      run: |
+        if [[ -z "$FAMILY" && -z "$TASK" && "$ARGS" == '[]' ]]; then
+          node "$GITHUB_ACTION_PATH/bin/ci-cd.js" run --root="$PROJECT"
+        else
+          node "$GITHUB_ACTION_PATH/bin/ci-cd.js" task --root="$PROJECT" --argv="$ARGS" -- "$FAMILY" "$TASK"
+        fi

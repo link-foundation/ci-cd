@@ -1,5 +1,5 @@
 ---
-'@link-foundation/example-package-name': patch
+'@link-foundation/ci-cd': patch
 ---
 
 Make CI survive GitHub infrastructure failures:
