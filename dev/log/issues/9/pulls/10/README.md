@@ -52,19 +52,19 @@ I refreshed the ten repositories from GitHub using [commit pins](revisions.json)
 
 | Family | Source files | Files in scripts or swift/ci | Task names | Workflows | Jobs | Local actions |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: |
-| [JS](js.tsv) | 125 | 88 | 60 | 9 | 51 | 6 |
-| [Rust](rust.tsv) | 105 | 70 | 53 | 9 | 59 | 3 |
-| [Python](python.tsv) | 72 | 38 | 37 | 8 | 36 | 2 |
+| [JS](js.tsv) | 249 | 88 | 60 | 9 | 51 | 6 |
+| [Rust](rust.tsv) | 166 | 70 | 54 | 9 | 59 | 3 |
+| [Python](python.tsv) | 125 | 38 | 37 | 8 | 36 | 2 |
 | [Go](go.tsv) | 33 | 24 | 12 | 4 | 13 | 1 |
-| [C#](csharp.tsv) | 111 | 82 | 25 | 6 | 24 | 2 |
-| [Java](java.tsv) | 29 | 18 | 14 | 4 | 14 | 1 |
+| [C#](csharp.tsv) | 116 | 82 | 27 | 6 | 24 | 2 |
+| [Java](java.tsv) | 38 | 18 | 21 | 4 | 14 | 1 |
 | [C++](cpp.tsv) | 123 | 86 | 42 | 7 | 35 | 0 |
-| [PHP](php.tsv) | 64 | 46 | 18 | 7 | 28 | 1 |
-| [Swift](swift.tsv) | 32 | 21 | 14 | 6 | 22 | 0 |
-| [Kotlin](kotlin.tsv) | 26 | 11 | 9 | 4 | 20 | 1 |
-| Total | 720 | 484 | 284 | 64 | 302 | 17 |
+| [PHP](php.tsv) | 88 | 46 | 18 | 7 | 28 | 1 |
+| [Swift](swift.tsv) | 38 | 21 | 14 | 6 | 22 | 0 |
+| [Kotlin](kotlin.tsv) | 31 | 11 | 9 | 4 | 20 | 1 |
+| Total | 1007 | 484 | 294 | 64 | 302 | 17 |
 
-The [importer](../../../../../scripts/import-templates.mjs) enumerates the source roots. It includes complete script and GitHub trees, hooks, CI configuration and relevant build definitions. It excludes consumer source, history, application examples, toolchain binaries and dependency installations outside those trees. Upstream release state and package identity stay inspection-only. This preserves language-specific tools such as PHP's project classes, Rust's script modules, Kotlin's Gradle initialization and Swift's separate CI directory. A single generic shell script would lose these distinctions. Cloning at runtime would require network access and could change the meaning of an unchanged caller. Instead, each installed engine carries the reviewed, compressed CI sources. The package verifies the uncompressed digest at load time.
+The [importer](../../../../../scripts/import-templates.mjs) enumerates the source roots. It includes complete script and GitHub trees, hooks, CI configuration, pipeline regression fixtures and relevant build definitions. It excludes consumer source, history, application examples, toolchain binaries and dependency installations outside those trees. Upstream release state and package identity stay inspection-only. This preserves language-specific tools such as PHP's project classes, Rust's script modules, Kotlin's Gradle initialization and Swift's separate CI directory. A single generic shell script would lose these distinctions. Cloning at runtime would require network access and could change the meaning of an unchanged caller. Instead, each installed engine carries the reviewed, compressed CI sources. The package verifies the uncompressed digest at load time.
 
 The [task guide](../../../../../docs/template-tasks.md) covers every access path. The JavaScript implementation owns selection, validation, task invocation, comparison, synchronization, diagnostics and release decisions. The nine client adapters supply family-specific methods and general argument vectors. The implementation preserves the template interpreters and GitHub's job execution model. A job definition can be inspected or installed with its workflow. Inline shell commands and GitHub expressions need the workflow context. The archive is a runtime resource and provides no evidence of native translation. The [native matrix](../../../../../.github/workflows/native.yml) verifies independent policy execution and actually invokes the clients and [library examples](../../../../../examples/template-clients/) against repositories with spaces in their paths.
 
@@ -147,3 +147,13 @@ The [Bun job on 1385888](https://github.com/link-foundation/ci-cd/actions/runs/5
 Run `GIT_TRACE2_EVENT="$PWD/git-events.jsonl" deno test -A --frozen tests/detect-code-changes.test.js` with a fresh trace path per revision. Counting `start` events locally showed 976 Git invocations for 64 passing tests. Supplying identity and disabling automatic maintenance only for disposable fixture commands removed 124 configuration and 160 maintenance invocations. Reading both push revisions together and reusing supplied pairs removed another 67. All 64 tests passed with 625 invocations, including the same 135 commits and 25 merges.
 
 The Deno matrix spent two to six seconds preparing the frozen graph. The workflow adopts the [pinned JS template](js.tsv) allocation of 60 seconds for preparation and 220 seconds for tests. The combined 280 seconds, 70% warning policy, job backstop and acceptance assertions are unchanged. The regression in `tests/ci-timeouts.test.js` checks both commands.
+
+### Checking calls outside the script trees
+
+On `f723197`, the inventory covered the script trees but missed checks launched from other paths. For example, `csharp/scripts/lint-workflows.sh` invokes two probes using `sh experiments/...` and `rust/scripts/test-scripts.sh` uses both literal paths and a wildcard. Neither path was in the original task installation. The Rust prerequisite also checked for unexpected untracked files while the dispatcher itself was creating them.
+
+Run `node --test --test-name-pattern='Rust prerequisites|pipeline checks invoked|stages lint probes' tests/template-tasks.test.js`. The three cases failed before correction. They check both clean and deliberately dirty Git revisions, the separate checks group, the actual script paths seen during execution and conflict handling. The Rust prerequisite now uses an external temporary directory. The two probes and their actionlint configuration, Rust script fixtures, Java recovery mocks and the JS artifact action load with their respective tasks.
+
+The import now includes the pipeline tests under tests, experiments and examples/javascript-first used by eight families, along with the JS application build manifest for inspection. The Python and JS arithmetic tests, consumer application sources, archived application datasets and unrelated experiments stay outside the CI catalog. A consumer running a workflow that checks an application, package, documentation snapshot or other dataset provides those inputs. For instance, PHP's templates.yml tests four historical projects stored under its docs directory. Those are project inputs, separate from the current ten template revisions.
+
+To exercise the new entry points, install the pinned Java workflows into a temporary directory, copy the corresponding pom.xml there and run each Java task whose name starts with `test-`. All seven suites passed locally with 100 cases, including the simulated release and local download retry. Running `ci-cd task rust test-extract-artifacts` in an empty temporary project passed six Python cases. The native Java and Rust jobs repeat the size suite and archive extraction checks respectively and require cleanup of the temporary files.

@@ -111,7 +111,21 @@ ci-cd sync go --group scripts --root api --check
 
 `templateJob` returns the complete job, including steps and conditions. Retrieve the whole workflow for triggers, global environment and permissions. GitHub evaluates Actions expressions and runs inline steps. The CLI does not interpolate workflow expressions locally.
 
-`sync` reports matched, missing and different files. Review before applying. Application is add-only and refuses a differing destination before writing. Check mode exits 1 on drift. Choose `scripts` (CLI and installer default), `workflows`, `actions` or `all` (comparison API default). Full sync includes hooks and tool configuration. Consumer manifests, Swift's version and upstream release fragments are inspection-only. Review workflows, including any writer jobs and external action references, before committing. Use [migration](pipeline.md#migrate-and-synchronize) for the short managed workflow and future pin changes.
+`sync` reports matched, missing and different files. Review before applying. Application is add-only and refuses a differing destination before writing. Check mode exits 1 on drift. Choose `scripts` (CLI and installer default), `checks`, `workflows`, `actions` or `all` (comparison API default). Full sync includes hooks and tool configuration. Consumer manifests, Swift's version and upstream release fragments are inspection-only. Review workflows, including any writer jobs and external action references, before committing. Use [migration](pipeline.md#migrate-and-synchronize) for the short managed workflow and future pin changes.
+
+## Reuse pipeline checks
+
+Use `checks` to inspect and install the pipeline tests and fixtures kept outside the script trees. This includes the JavaScript-first examples and the Kotlin reporter. Use `scripts` for the tests that already live beside their scripts. Some checks read the project's own build definitions, workflows or examples. Review these inputs before adopting a whole suite.
+
+```sh
+ci-cd sync kotlin --group checks --root mobile
+ci-cd task java test-file-size --root api
+ci-cd task rust test-extract-artifacts --root backend
+```
+
+These Java and Rust tasks use Node and Python 3 respectively. C# also exposes `verify-locked-audit` and `verify-local-package` for projects with the template's .NET layout. The C# workflow linter stages its actionlint configuration and both integration probes. The Rust `test-scripts` task stages its experiment files and action sources. As with the original workflows, install the required tools and dependencies first.
+
+For the Rust template's `run-javascript-first` and `run-javascript-first-auto`, use a clean Git checkout with `TMPDIR` outside it. The dispatcher runs these programs from a separate installation so their final Git check still catches output left by a caller's commands. Supply your actual JavaScript checks, inventory and translation commands as described in the [gate guide](javascript-first.md).
 
 ## Share a job gate and compute a version
 
