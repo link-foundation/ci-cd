@@ -142,6 +142,20 @@ it('covers every pinned script, helper, action, workflow and job in the source i
   }
 });
 
+it('handles empty outputs on matrix legs that skip the action and requires a count on Go', () => {
+  const workflow = parse(readFileSync('.github/workflows/native.yml', 'utf8'));
+  const { steps } = workflow.jobs.native;
+  const reader = steps.find(({ id }) => id === 'changes');
+  const check = steps.find((step) => step.env?.COUNT);
+  assert.equal(reader.if, "matrix.language == 'go'");
+  assert.equal(check.if, reader.if);
+  assert.equal(
+    check.env.COUNT,
+    "${{ fromJSON(steps.changes.outputs.results || '{}').changeset_count }}"
+  );
+  assert.ok(check.run.includes('[[ "$COUNT" =~ ^[0-9]+$ ]]'));
+});
+
 it('runs the real changeset reader without a scripts tree and preserves Actions outputs', () => {
   fixture((root, put, cli) => {
     put('package.json', '{"name":"demo","version":"1.0.0"}');

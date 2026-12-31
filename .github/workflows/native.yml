@@ -64,5 +64,6 @@ jobs:
       - name: Verify the action exposes named outputs
         if: matrix.language == 'go'
         env:
-          COUNT: ${{ fromJSON(steps.changes.outputs.results).changeset_count }}
+          # Actions evaluates env even on legs that skipped the producing step.
+          COUNT: ${{ fromJSON(steps.changes.outputs.results || '{}').changeset_count }}
         run: '[[ "$COUNT" =~ ^[0-9]+$ ]]'
