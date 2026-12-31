@@ -219,6 +219,8 @@ runner uses `bun test --timeout 30000`. Both bound a _single test_, not
 the suite, which is why the suite budget above exists. Deno does not
 provide a single global per-test timeout flag, so Deno tests are
 protected by their step budget and the matrix job backstop.
+On Windows, CI adds `--parallel=2` to the Bun command to run two test
+files at a time within the same 200-second suite budget.
 
 See [BEST-PRACTICES.md](docs/BEST-PRACTICES.md) for detailed explanations of each practice.
 

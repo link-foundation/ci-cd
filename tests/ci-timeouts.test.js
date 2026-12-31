@@ -131,6 +131,12 @@ describe('CI timeout policy', () => {
     expect(releaseWorkflow).toContain('bun test --timeout 30000');
   });
 
+  it('overlaps two Bun test files on Windows within the same budget', () => {
+    expect(getStepBlock(releaseWorkflow, 'Run tests (Bun)')).toContain(
+      `200 "Bun test suite" bun test --timeout 30000 \${{ runner.os == 'Windows' && '--parallel=2' || '' }}`
+    );
+  });
+
   it('documents that the Bun flag bounds a test and not the suite', () => {
     const bunStep = getStepBlock(releaseWorkflow, 'Run tests (Bun)');
 

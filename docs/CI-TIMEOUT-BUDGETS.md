@@ -45,6 +45,10 @@ take 29 seconds pass every per-test check and still blow a 10-minute job cap.
 Keep them — a hung test is worth catching early — but do not treat them as a
 suite deadline.
 
+To reproduce the Windows Bun step, run `bun test --timeout 30000 --parallel=2`.
+Two workers can overlap independent files that wait for CLI subprocesses.
+The warning still fires at 140 seconds and the suite deadline is 200 seconds.
+
 ## The rule
 
 Every long step owns an explicit budget, and every budget expires before the
