@@ -15,6 +15,7 @@ import { tmpdir } from 'node:os';
 import { join, dirname } from 'node:path';
 import { spawnSync } from 'node:child_process';
 import { it } from 'test-anywhere';
+import { itUnless, noPosixShell, sandboxed } from './helpers/skip.js';
 import { parse } from 'yaml';
 import * as ci from '../js/package.js';
 
@@ -60,43 +61,43 @@ function verifyLocalActions(workflow, catalog) {
 
 const evidence = 'dev/log/issues/9/pulls/10';
 const pins = JSON.parse(readFileSync(`${evidence}/revisions.json`));
-it('keeps version writer helpers out of git status and git add -A', () => {
-  if (process.platform === 'win32') {
-    return;
-  }
-  fixture((root, put, cli) => {
-    const init = spawnSync('git', ['init', '-q'], { cwd: root });
-    assert.equal(init.status, 0);
-    // Intercept the interpreters before any release code runs.
-    for (const command of ['python3', 'bun']) {
-      put(
-        `.git/${command}`,
-        `#!/bin/sh
+itUnless(sandboxed, noPosixShell)(
+  'keeps version writer helpers out of git status and git add -A',
+  () => {
+    fixture((root, put, cli) => {
+      const init = spawnSync('git', ['init', '-q'], { cwd: root });
+      assert.equal(init.status, 0);
+      // Intercept the interpreters before any release code runs.
+      for (const command of ['python3', 'bun']) {
+        put(
+          `.git/${command}`,
+          `#!/bin/sh
 set -eu
 test -f "$1"
 git status --porcelain
 git add --dry-run -A
 echo "$1"
 `
-      );
-      chmodSync(join(root, '.git', command), 0o755);
-    }
-    for (const language of ['go', 'cpp', 'python']) {
-      const entry = cli(['task', language, 'version-and-commit'], 0, {
-        PATH: `${join(root, '.git')}:${process.env.PATH}`,
-      }).trim();
-      assert.match(
-        entry,
-        /^\/[^\n]+\/scripts\/version[-_]and[-_]commit\.(mjs|py)$/
-      );
-      assert.equal(existsSync(entry), false);
-      cli(['task', language, 'version-and-commit'], 2, {
-        PATH: `${join(root, '.git')}:${process.env.PATH}`,
-        TMPDIR: root,
-      });
-    }
-  });
-});
+        );
+        chmodSync(join(root, '.git', command), 0o755);
+      }
+      for (const language of ['go', 'cpp', 'python']) {
+        const entry = cli(['task', language, 'version-and-commit'], 0, {
+          PATH: `${join(root, '.git')}:${process.env.PATH}`,
+        }).trim();
+        assert.match(
+          entry,
+          /^\/[^\n]+\/scripts\/version[-_]and[-_]commit\.(mjs|py)$/
+        );
+        assert.equal(existsSync(entry), false);
+        cli(['task', language, 'version-and-commit'], 2, {
+          PATH: `${join(root, '.git')}:${process.env.PATH}`,
+          TMPDIR: root,
+        });
+      }
+    });
+  }
+);
 
 it('covers every pinned script, helper, action, workflow and job in the source inventory', () => {
   assert.deepEqual(Object.keys(ci.profiles).sort(), Object.keys(pins).sort());
