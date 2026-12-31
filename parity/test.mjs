@@ -2,6 +2,7 @@ import assert from 'node:assert/strict';
 import { execFileSync, spawnSync } from 'node:child_process';
 import {
   mkdtempSync,
+  existsSync,
   readFileSync,
   rmSync,
   writeFileSync,
@@ -106,6 +107,37 @@ function client() {
   return [binary];
 }
 
+function verifyTask(family, root, invoke) {
+  const entry = ['task', '--root', root, family];
+  if (family === 'rust') {
+    assert.match(
+      invoke([...entry, 'check-required-docs', '--', '--list']),
+      /README.md/
+    );
+  } else {
+    const suffix = {
+      js: 'js',
+      go: 'go',
+      swift: 'swift',
+      python: 'py',
+      java: 'java',
+      cpp: 'cpp',
+      php: 'php',
+      csharp: 'cs',
+      kotlin: 'kt',
+    }[family];
+    const file = `sample.${suffix}`;
+    const git = (...args) => compile('git', args, root);
+    git('init', '-q');
+    writeFileSync(join(root, file), '// Sample.\n');
+    git('add', file);
+    invoke([...entry, 'size']);
+    writeFileSync(join(root, file), '// x\n'.repeat(1501));
+    invoke([...entry, 'size'], 1);
+  }
+  assert.equal(existsSync(join(root, 'scripts')), false);
+}
+
 function verify([cmd, ...prefix]) {
   function invoke(args, status = 0) {
     const result = spawnSync(cmd, [...prefix, ...args], {
@@ -162,6 +194,20 @@ function verify([cmd, ...prefix]) {
   assert.match(cli(['run']), /^checked/);
   cli(['deliver'], 2);
   cli(['unknown'], 2);
+  const family = language === 'c' ? 'cpp' : language;
+  const catalog = JSON.parse(cli(['template', family]));
+  assert.equal(catalog.language, family);
+  assert.ok(catalog.tasks.size);
+  cli(['sync', family, '--check'], 1);
+  cli(['task', family, 'unknown'], 2);
+  assert.equal(cli(['version', '1.2.3', 'minor', 'patch']), '1.3.0');
+  env.NEEDS_JSON = JSON.stringify({
+    build: { result: 'success' },
+    publish: { result: 'skipped' },
+  });
+  assert.ok(JSON.parse(cli(['gate', 'build'])).ok);
+  assert.deepEqual(JSON.parse(cli(['gate', 'publish'], 1)).failed, ['publish']);
+  verifyTask(family, root, invoke);
   console.log(`${language} parity passed`);
 }
 

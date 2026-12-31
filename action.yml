@@ -1,5 +1,20 @@
 name: Link Foundation CI/CD
-description: Run the shared pipeline in the checked-out project
+description: Run configured checks or a named template task in the checked-out project
+inputs:
+  language:
+    description: Template family for a single task
+    required: false
+  task:
+    description: Task from the selected template
+    required: false
+  arguments:
+    description: JSON array of literal task arguments
+    required: false
+    default: '[]'
+  root:
+    description: Project directory in the checkout
+    required: false
+    default: '.'
 runs:
   using: composite
   steps:
@@ -11,6 +26,16 @@ runs:
       shell: bash
       working-directory: ${{ github.action_path }}
       run: npm ci --omit=dev --ignore-scripts --no-audit --no-fund
-    - name: Run configured checks
+    - name: Run requested pipeline checks
       shell: bash
-      run: node "$GITHUB_ACTION_PATH/bin/ci-cd.js" run
+      env:
+        FAMILY: ${{ inputs.language }}
+        TASK: ${{ inputs.task }}
+        ARGS: ${{ inputs.arguments }}
+        PROJECT: ${{ inputs.root }}
+      run: |
+        if [[ -z "$FAMILY" && -z "$TASK" && "$ARGS" == '[]' ]]; then
+          node "$GITHUB_ACTION_PATH/bin/ci-cd.js" run --root="$PROJECT"
+        else
+          node "$GITHUB_ACTION_PATH/bin/ci-cd.js" task --root="$PROJECT" --argv="$ARGS" -- "$FAMILY" "$TASK"
+        fi

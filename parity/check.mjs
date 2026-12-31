@@ -38,12 +38,26 @@ assert.deepEqual(inventory.shared, [
   'plan',
   'run',
   'deliver',
+  'template',
+  'task',
+  'sync',
+  'gate',
+  'version',
 ]);
 assert.deepEqual(
   keys(api),
   [
     ...inventory.native,
     'checklist',
+    'template',
+    'templateFile',
+    'templateJob',
+    'taskCommand',
+    'runTask',
+    'compareTemplate',
+    'installTemplate',
+    'nextVersion',
+    'checkJobs',
     'configure',
     'deliver',
     'deliveryPlan',
@@ -58,6 +72,27 @@ assert.deepEqual(
     'stages',
   ].sort()
 );
+const revisions = JSON.parse(read('dev/log/issues/9/pulls/10/revisions.json'));
+assert.deepEqual(keys(revisions), keys(api.profiles));
+for (const language of keys(api.profiles)) {
+  const { revision, files, tasks, workflows } = api.template(language);
+  assert.equal(revision, revisions[language]);
+  const rows = read(`dev/log/issues/9/pulls/10/${language}.tsv`)
+    .trim()
+    .split('\n')
+    .map((line) => line.split('\t'));
+  assert.deepEqual(
+    files,
+    rows.map(([path]) => path)
+  );
+  assert.ok(tasks.size && keys(workflows).length);
+  for (const [path, digest, ...jobs] of rows) {
+    assert.equal(sha(api.templateFile(language, path)), digest, path);
+    if (path.startsWith('.github/workflows/')) {
+      assert.deepEqual(workflows[path.split('/').pop()], jobs);
+    }
+  }
+}
 const languages = keys(api.profiles).filter((language) => language !== 'js');
 assert.deepEqual(keys(inventory.adapters), languages);
 assert.deepEqual(keys(pins.targets), languages);

@@ -1,6 +1,18 @@
 {
   "native": ["changeScope", "pipelineStatus", "releaseDecision", "versionBump"],
-  "shared": ["discover", "doctor", "migrate", "plan", "run", "deliver"],
+  "shared": [
+    "discover",
+    "doctor",
+    "migrate",
+    "plan",
+    "run",
+    "deliver",
+    "template",
+    "task",
+    "sync",
+    "gate",
+    "version"
+  ],
   "contracts": [
     "cli",
     "library",

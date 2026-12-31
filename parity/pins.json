@@ -6,11 +6,14 @@
   },
   "lock": "4c0325abc7540609cf1c78a24fcb0b83456d5d4eeb04e47923252bcc5088a37d",
   "evidence": {
-    "parity/inventory.json": "40c8581ff6a04ba8da433059cf6187bafb3d37656712c67f096ae282f3bf7b0f",
+    "parity/inventory.json": "8c69c81735eebb219af7c7e14a19b75b752c6b58a5f5de34c126aede063a8768",
     "parity/dependencies.mjs": "961e92615e9dcf8895f914cf87c042615b004e45242756c252fa9274ccbb9eec",
-    "parity/test.mjs": "4f9f3688ff2ca69eed074ad576fed8b41a92e3b17e09f7a39995e0641c612263",
+    "parity/test.mjs": "08eed67371aadf46e1769ca855ae75dfd918bdd5b2687afe4d192e11baa127b9",
     "parity/cases.json": "87f0865854fb05742a0d2bfcc6aaec6428a90b9c0dd6f1ca0f85931f42174565",
     "ci-cd.json": "d48f32f86a4bbcbadc389387107499bdace518d4d8aea642649f60e8fb4080f4",
+    "js/templates/index.json": "94388e90a2bd010c5c9f951c917af9f129565b09e9563bfac2c5d0392576253f",
+    "js/index.d.ts": "bd2ce2be82cc0516a72beb5bad79ac94a6eb682dba1a5a644c81c7019e98f464",
+    "tests/template-tasks.test.js": "37de78d2b4c5356a38fe3ee2b4954eba184bf3c976c258aafe2a23a8e8175717",
     "python/ci_cd.py": "5776e048c9275de0d1c95e62bf1f1355bf9d7dc3ca54dc8d338651c1738209a0",
     "go/client.go": "3c9aebed213d1b0dfda451cce84347788ae15b6e158db95fcb4b6c5eaf87a243",
     "go/cmd/ci-cd/main.go": "831e53cbcbf102984bdf28633af115894f0a23638ebfb989db34ce36df1159c7",
@@ -25,7 +28,7 @@
     "swift/main.swift": "45bc073a57a38a754298bab22ad2939abb70bbae605f83477170ea599912a677",
     "php/CiCd.php": "6df8bec93cc71c63b86adfc63db39beb54b05fd0a6655cd1e11fcae48517c880"
   },
-  "generator": "1acd035e33b3b2b070534ffcda88bb336c962b9d4b1024dacc5581ae4f7199df",
+  "generator": "cf4b0047f705adf938c0a0de8e6ef5f08d2a4e8fed81d43a9d869a9736dc4ddc",
   "source": "58247e3b1df98478b61224ce33e57369a082ec5f532bc782e489831558c2e365",
   "targets": {
     "python": {
@@ -67,28 +70,44 @@
   },
   "sharedRuntime": {
     "bin/ci-cd.js": {
-      "sha256": "6ef1fa2cd035a1285d6849da7a050805ae2a4d46bddebc0e65409e22bc3b58f2",
-      "reason": "Unexpected character \"^\" (line 23)"
+      "sha256": "11dfd68492adaec1e252b5b037429d399470a3f7bf6a8e706fa479a92f4d3671",
+      "reason": "Unexpected character \"^\" (line 28)"
     },
     "js/package.js": {
       "sha256": "c77fb6593b8bfe1ad973b75d2aefc02d7a18234b39c211a963a5f2fd34338765",
       "reason": "Unexpected \"./index.js\" after statement (line 1)"
     },
     "js/index.js": {
-      "sha256": "5dda6ce9ca47f9d19234d3eaa12c37e2f50439b03003769827d9c075f45149e8",
+      "sha256": "1694a6304cbb188b524dab744c0d26caa7065238cecd814aab0f4f2fd8f045ad",
       "reason": "Unexpected \"./policy.js\" after statement (line 1)"
     },
     "js/projects.js": {
-      "sha256": "c469ed5b9a6986223d7ffc0ebdaefc3d769a0577397cc2365515f891ebabec96",
-      "reason": "Unexpected character \"^\" (line 182)"
+      "sha256": "9ed1b20d606a548b7d82ec852e748a0281d2120ccead930977ba70db26953cde",
+      "reason": "Unexpected character \"^\" (line 186)"
+    },
+    "js/paths.js": {
+      "sha256": "cefc2eeb36e704d2212d97c8c7f6988fa45a6acf713e66d4d668feca79cf8a9b",
+      "reason": "Unexpected \"/\" in expression (line 9)"
+    },
+    "js/release.js": {
+      "sha256": "d0cd66b476aa1cfc798a55c8bbae9957b7f2d3bd4ac11e083b9cbf00b2fcd68a",
+      "reason": "Unexpected character \"^\" (line 5)"
+    },
+    "js/tasks.js": {
+      "sha256": "dfd10612eba33962c2e1980425a68a29d83933db92cc22dc38e3d831c0b35701",
+      "reason": "Unexpected character \"^\" (line 35)"
+    },
+    "js/templates.js": {
+      "sha256": "b1122e7348fab95f707e43ec0f7ec5c0f28169eea7250f2028d4590e2f91bd6c",
+      "reason": "Unexpected character \"^\" (line 85)"
     },
     "js/catalog.js": {
       "sha256": "dff84d8213d595502ef118fc2c8ce87ad7b6c83db74d8d1db827f649bb8ed9f6",
       "reason": "Unexpected \"const\" after statement (line 3)"
     },
     "js/diagnostics.js": {
-      "sha256": "65e7d3d1bcaeacfc86fa8b8bf341a27d70bee4b7769a0be15f1f585971c056dd",
-      "reason": "Unexpected \"{\" in expression (line 7)"
+      "sha256": "f10fc8a8ab5cbf162335846e7da472a89125bbf4106d8c884825ed63068473fa",
+      "reason": "Unexpected character \"^\" (line 35)"
     },
     "js/migration.js": {
       "sha256": "129e52c228f217f9d54e5e43eb2522e8bb39cef49d8228da4e0054d3632c4c08",

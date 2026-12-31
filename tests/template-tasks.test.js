@@ -1,0 +1,286 @@
+import assert from 'node:assert/strict';
+import { createHash } from 'node:crypto';
+import {
+  existsSync,
+  mkdtempSync,
+  readFileSync,
+  readdirSync,
+  mkdirSync,
+  writeFileSync,
+  symlinkSync,
+  rmSync,
+} from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join, dirname } from 'node:path';
+import { spawnSync } from 'node:child_process';
+import { it } from 'test-anywhere';
+import { parse } from 'yaml';
+import * as ci from '../js/package.js';
+
+function fixture(check) {
+  const root = mkdtempSync(join(tmpdir(), 'template tasks '));
+  const put = (path, text) => {
+    const dest = join(root, path);
+    mkdirSync(dirname(dest), { recursive: true });
+    writeFileSync(dest, text);
+  };
+  const cli = (args, status = 0, env = {}) => {
+    const result = spawnSync(
+      'node',
+      ['bin/ci-cd.js', '--root', root, ...args],
+      { encoding: 'utf8', env: { ...process.env, ...env } }
+    );
+    assert.ifError(result.error);
+    assert.equal(result.status, status, result.stderr + result.stdout);
+    return result.stdout;
+  };
+  try {
+    check(root, put, cli);
+  } finally {
+    rmSync(root, { recursive: true, force: true });
+  }
+}
+
+function verifyLocalActions(workflow, catalog) {
+  for (const job of Object.values(workflow.jobs)) {
+    for (const step of [job, ...(job.steps ?? [])]) {
+      if (step.uses?.startsWith('./.github/')) {
+        const local = step.uses.slice(2);
+        assert.ok(
+          catalog.files.some(
+            (name) => name === local || name.startsWith(`${local}/`)
+          ),
+          local
+        );
+      }
+    }
+  }
+}
+
+const evidence = 'dev/log/issues/9/pulls/10';
+const pins = JSON.parse(readFileSync(`${evidence}/revisions.json`));
+it('covers every pinned script, helper, action, workflow and job in the source inventory', () => {
+  assert.deepEqual(Object.keys(ci.profiles).sort(), Object.keys(pins).sort());
+  for (const [language, revision] of Object.entries(pins)) {
+    const catalog = ci.template(language);
+    assert.equal(catalog.revision, revision);
+    const rows = readFileSync(`${evidence}/${language}.tsv`, 'utf8')
+      .trim()
+      .split(/\r?\n/)
+      .map((line) => line.split('\t'));
+    assert.deepEqual(
+      catalog.files,
+      rows.map(([path]) => path)
+    );
+    for (const [path, digest, ...jobs] of rows) {
+      const text = ci.templateFile(language, path);
+      assert.equal(
+        createHash('sha256').update(text).digest('hex'),
+        digest,
+        path
+      );
+      if (path.startsWith('.github/workflows/')) {
+        assert.ok(jobs.length);
+        const file = path.split('/').pop();
+        assert.deepEqual(catalog.workflows[file], jobs);
+        const workflow = parse(text);
+        assert.deepEqual(
+          ci.templateJob(language, file, jobs[0]),
+          workflow.jobs[jobs[0]]
+        );
+        verifyLocalActions(workflow, catalog);
+      }
+    }
+    assert.ok(catalog.tasks.size);
+    for (const [name, argv] of Object.entries(catalog.tasks)) {
+      assert.ok(catalog.files.includes(argv[1]), name);
+      assert.deepEqual(ci.taskCommand(language, name, ['a b', '--flag']), [
+        ...argv,
+        'a b',
+        '--flag',
+      ]);
+    }
+  }
+});
+
+it('runs the real changeset reader without a scripts tree and preserves Actions outputs', () => {
+  fixture((root, put, cli) => {
+    put('package.json', '{"name":"demo","version":"1.0.0"}');
+    put('.changeset/note.md', "---\n'demo': minor\n---\n\nFeature\n");
+    put('.changeset/other.md', "---\n'other': patch\n---\n\nOther\n");
+    const output = join(root, 'output');
+    assert.match(
+      cli(['task', 'js', 'check-changesets'], 0, { GITHUB_OUTPUT: output }),
+      /changeset_count=1/
+    );
+    assert.match(
+      readFileSync(output, 'utf8'),
+      /has_changesets=true\nchangeset_count=1/
+    );
+    assert.equal(existsSync(join(root, 'scripts')), false);
+    assert.deepEqual(
+      JSON.parse(
+        cli(['template', 'js', '--workflow', 'release.yml', '--job', 'lint'])
+      ),
+      ci.templateJob('js', 'release.yml', 'lint')
+    );
+    assert.equal(
+      cli(['template', 'js', '--file', 'scripts/check-changesets.mjs']),
+      ci.templateFile('js', 'scripts/check-changesets.mjs')
+    );
+  });
+});
+
+it('runs a family task in a mixed pipeline, forwarding literal flags and failures', () => {
+  fixture((root, put, cli) => {
+    put('api/Main.java', 'class Main {}\n');
+    put('go/go.mod', 'module demo');
+    const config = {
+      projects: [
+        { language: 'go', path: 'go' },
+        {
+          language: 'java',
+          path: 'api',
+          inherit: false,
+          steps: { test: [['@template', 'size', '--max-lines', '1']] },
+        },
+      ],
+    };
+    put('ci-cd.json', JSON.stringify(config));
+    const options = { project: 'java:api' };
+    assert.equal(ci.run(root, options), 1);
+    put('api/Main.java', 'class Main {\n}\n');
+    assert.throws(() => ci.run(root, options), /failed: 1/);
+    assert.deepEqual(readdirSync(join(root, 'api')), ['Main.java']);
+    assert.match(
+      cli(['task', 'java', 'size', '--', '--max-lines', '1'], 1),
+      /Main.java|Checking/
+    );
+    cli(['task', 'java', 'size', '--argv', '{"bad":1}'], 2);
+    cli(['task', 'java', 'missing'], 2);
+  });
+});
+
+it('checks drift and refuses conflicts or unsafe paths before creating files', () => {
+  fixture((root, put, cli) => {
+    const args = ['sync', 'go'];
+    cli([...args, '--check'], 1);
+    assert.deepEqual(readdirSync(root), []);
+    put('scripts/version-and-commit.mjs', 'custom');
+    assert.throws(() => ci.installTemplate(root, 'go'), /customized/);
+    assert.deepEqual(readdirSync(join(root, 'scripts')), [
+      'version-and-commit.mjs',
+    ]);
+    assert.throws(() => ci.templateFile('go', '../../package.json'), /Unknown/);
+    assert.throws(() => ci.template('__proto__'), /Unknown/);
+    assert.throws(() => ci.taskCommand('go', 'constructor'), /Unknown/);
+    if (process.platform !== 'win32') {
+      symlinkSync(tmpdir(), join(root, '.github'));
+      assert.throws(
+        () => ci.installTemplate(root, 'go', { group: 'all' }),
+        /symlink/
+      );
+    }
+  });
+  fixture((root, put, cli) => {
+    cli(['sync', 'swift', '--apply']);
+    cli(['sync', 'swift', '--check']);
+    assert.ok(existsSync(join(root, 'swift/ci/scope.py')));
+    assert.ok(!existsSync(join(root, 'swift/ci/VERSION')));
+    put('swift/ci/scope.py', 'local');
+    cli(['sync', 'swift', '--check'], 1);
+    cli(['sync', 'swift', '--apply'], 2);
+    assert.equal(
+      readFileSync(join(root, 'swift/ci/scope.py'), 'utf8'),
+      'local'
+    );
+  });
+});
+
+it('aggregates real job outcomes and stable release bumps without exposing job outputs', () => {
+  fixture((root, put, cli) => {
+    const needs = {
+      lint: { result: 'success', outputs: { key: 'private' } },
+      test: { result: 'skipped' },
+    };
+    const env = { NEEDS_JSON: JSON.stringify(needs) };
+    assert.equal(ci.checkJobs(needs).ok, true);
+    const output = cli(['gate', 'test', 'build'], 1, env);
+    assert.ok(!output.includes('private'));
+    assert.deepEqual(JSON.parse(output).failed, ['test', 'build']);
+    assert.equal(ci.checkJobs({ test: { result: 'skipped' } }).ok, false);
+    assert.throws(() => ci.checkJobs({}));
+    for (const result of ['failure', 'cancelled', 'unknown']) {
+      assert.equal(ci.checkJobs({ ...needs, build: { result } }).ok, false);
+    }
+    assert.equal(cli(['version', '3.5.8', 'minor', 'patch']).trim(), '3.6.0');
+    assert.equal(
+      ci.nextVersion('9007199254740992.4.3', ['major']),
+      '9007199254740993.0.0'
+    );
+    assert.throws(() => ci.nextVersion('01.0.0', ['patch']));
+    assert.throws(() => ci.nextVersion('1.0.0', []));
+  });
+});
+
+it('keeps existing scripts intact and cleans up missing helpers on a failed task', () => {
+  fixture((root, put, cli) => {
+    const path = 'scripts/check-changesets.mjs';
+    const entry = ci.templateFile('js', path);
+    put(path, entry);
+    put('package.json', '{}');
+    cli(['task', 'js', 'check-changesets'], 1);
+    assert.equal(readFileSync(join(root, path), 'utf8'), entry);
+    assert.deepEqual(readdirSync(join(root, 'scripts')), [
+      'check-changesets.mjs',
+    ]);
+  });
+});
+
+it('distinguishes configured checks, disabled steps and real template action calls', () => {
+  fixture((root, put) => {
+    put('go.mod', 'module demo');
+    put(
+      '.github/workflows/test.yml',
+      `on:
+  pull_request:
+    paths: ['src/**']
+jobs:
+  check:
+    steps:
+      - run: |
+          # npm test
+          echo "publish"
+      - if: false
+        run: gitleaks
+      - uses: link-foundation/ci-cd@${'a'.repeat(40)}
+        with:
+          language: go
+          task: size
+`
+    );
+    const report = ci.diagnose(root);
+    assert.deepEqual(report.errors, []);
+    assert.deepEqual(report.checks.size, ['.github/workflows/test.yml']);
+    assert.ok(report.checks.changes.length);
+    for (const signal of ['release', 'test', 'secrets']) {
+      assert.ok(report.missing.includes(signal));
+    }
+    put(
+      'ci-cd.json',
+      JSON.stringify({
+        projects: [
+          {
+            language: 'go',
+            path: '.',
+            steps: { lint: [['@template', 'detect-code-changes']] },
+          },
+        ],
+      })
+    );
+    ci.migrate(root, { ref: 'b'.repeat(40), apply: true });
+    assert.ok(
+      ci.diagnose(root).checks.changes.includes('.github/workflows/ci-cd.yml')
+    );
+  });
+});

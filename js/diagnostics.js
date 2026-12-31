@@ -2,24 +2,71 @@ import { existsSync, readdirSync } from 'node:fs';
 import { parse } from 'yaml';
 import { Link, formatLinks } from 'links-notation';
 import { configure, read, safePath, workflowPath } from './projects.js';
+import { taskCommand } from './templates.js';
 import { renderWorkflow } from './migration.js';
 
 const signals = {
-  changes: /paths(-ignore)?\s*:|git diff|detect[- ]changes/i,
-  size: /max-lines|file[- ](size|line)|line[- ]limit/i,
+  changes: /git diff|detect[-_ ](code[-_ ])?changes/i,
+  size: /max-lines|file[-_ ](size|line)|line[- ]limit/i,
   format: /\b(fmt|format|prettier|ktlint|ruff)\b/i,
   lint: /lint|clippy|checkstyle|phpstan|go vet/i,
   test: /(?:\b(?:npm|cargo|bun|deno|go|swift|gradle|dotnet|composer|mvn)\s+(?:run\s+)?test\b|\b(?:pytest|ctest|phpunit)\b|node --test|\.test\.)/i,
   build: /\b(build|assemble|compile|package)\b/i,
   version: /changeset|changelog|version[- ]check/i,
   release: /publish|create[- ]release|gh release/i,
-  secrets: /secretlint|gitleaks|secret[- ]scan/i,
-  docs: /lychee|markdownlint|check-doc|validate-doc/i,
+  secrets: /secretlint|gitleaks|secret[- ]scan|check[-_]secrets/i,
+  docs: /lychee|markdownlint|check[-_](required[-_])?doc|validate-doc/i,
   containers: /docker|buildx|container:/i,
-  workflows: /actionlint|zizmor/i,
+  workflows: /actionlint|zizmor|check-ci-workflows/i,
   audit: /(?<!no-)audit|dependency-review|dependabot/i,
   preflight: /preflight|whoami/i,
 };
+function taskEvidence(language, name) {
+  const [, path, ...args] = taskCommand(language, name);
+  return name === 'size' ? [path, 'file-size'] : [path, ...args];
+}
+
+function commandsOf(step) {
+  if (step.if === false || step.if === 'false') {
+    return [];
+  }
+  const inputs = step.with;
+  if (
+    /^link-foundation\/ci-cd@[0-9a-f]{40}$/.test(step.uses) &&
+    inputs?.task &&
+    !String(inputs.task).includes('${{') &&
+    !String(inputs.language).includes('${{')
+  ) {
+    return taskEvidence(inputs.language, inputs.task);
+  }
+  return [
+    step.uses,
+    step.run
+      ?.split(/\r?\n/)
+      .filter((line) => !/^\s*(?:#|(?:echo|printf)\s)/.test(line))
+      .join('\n'),
+  ];
+}
+
+function scheduledCommands(projects) {
+  return projects.flatMap(({ steps }) =>
+    Object.entries(steps)
+      .filter(([stage]) => !['preflight', 'publish', 'deploy'].includes(stage))
+      .flatMap(([, commands]) =>
+        commands.flatMap((argv) => {
+          if (
+            argv[0] === 'node' &&
+            argv[2] === 'task' &&
+            /[\\/]bin[\\/]ci-cd\.js$/.test(argv[1])
+          ) {
+            return taskEvidence(argv[3], argv[4]);
+          }
+          return [];
+        })
+      )
+  );
+}
+
 function workflows(root, errors) {
   const dir = safePath(root, '.github/workflows');
   const results = [];
@@ -36,12 +83,11 @@ function workflows(root, errors) {
       if (!data?.on || !data.jobs || !Object.keys(data.jobs).length) {
         throw new Error('Expected triggers and jobs');
       }
-      const jobs = Object.values(data.jobs);
+      const jobs = Object.values(data.jobs).filter(
+        (job) => job.if !== false && job.if !== 'false'
+      );
       const commands = jobs
-        .flatMap((job) => [
-          job.uses,
-          ...(job.steps ?? []).flatMap((step) => [step.uses, step.run]),
-        ])
+        .flatMap((job) => [job.uses, ...(job.steps ?? []).flatMap(commandsOf)])
         .filter(Boolean);
       results.push({ path, text, data, jobs, commands });
     } catch (error) {
@@ -56,10 +102,29 @@ function evidence(files, projects) {
   function record(key, match) {
     checks[key] = files.filter(match).map((file) => file.path);
   }
+  record('synchronized', ({ path, text }) => {
+    const ref = text.match(/link-foundation\/ci-cd@([a-f0-9]{40})/u)?.[1];
+    return path === workflowPath && ref && text === renderWorkflow(ref);
+  });
+  const scheduled = scheduledCommands(projects);
   for (const [key, pattern] of Object.entries(signals)) {
-    record(key, (file) =>
-      file.commands.some((command) => pattern.test(command))
+    record(
+      key,
+      (file) =>
+        file.commands.some((command) => pattern.test(command)) ||
+        (checks.synchronized.includes(file.path) &&
+          scheduled.some((command) => pattern.test(command)))
     );
+  }
+  for (const { path, data } of files) {
+    if (
+      !checks.changes.includes(path) &&
+      Object.values(data.on).some(
+        (trigger) => trigger?.paths?.length || trigger?.['paths-ignore']?.length
+      )
+    ) {
+      checks.changes.push(path);
+    }
   }
   record('pullRequest', ({ data }) =>
     [data.on]
@@ -78,16 +143,14 @@ function evidence(files, projects) {
       jobs.some((job) => job['runs-on']) &&
       jobs.every((job) => !String(job['runs-on']).includes('-latest'))
   );
-  record('timeouts', ({ jobs }) =>
-    jobs.every((job) => job.uses || job['timeout-minutes'] > 0)
+  record(
+    'timeouts',
+    ({ jobs }) =>
+      jobs.length && jobs.every((job) => job.uses || job['timeout-minutes'] > 0)
   );
   record('recovery', (file) =>
     file.commands.some((command) => /retry|rerun/i.test(command))
   );
-  record('synchronized', ({ path, text }) => {
-    const ref = text.match(/link-foundation\/ci-cd@([a-f0-9]{40})/u)?.[1];
-    return path === workflowPath && ref && text === renderWorkflow(ref);
-  });
   if (checks.synchronized.length) {
     for (const name of [
       'test',
@@ -98,7 +161,10 @@ function evidence(files, projects) {
       'secrets',
       'docs',
     ]) {
-      if (projects.some((project) => project.steps[name]?.length)) {
+      if (
+        !checks[name].includes(workflowPath) &&
+        projects.some((project) => project.steps[name]?.length)
+      ) {
         checks[name].push(workflowPath);
       }
     }
@@ -122,9 +188,11 @@ export function diagnose(root = '.') {
     '.husky/pre-commit',
     '.pre-commit-config.yaml',
     '.githooks/pre-commit',
+    'swift/ci/hooks/pre-commit',
   ]) {
     if (existsSync(safePath(root, name))) {
-      (checks[name.startsWith('.') ? 'hooks' : name] ??= []).push(name);
+      (checks[name.includes('/') || name.startsWith('.') ? 'hooks' : name] ??=
+        []).push(name);
     }
   }
   for (const key of ['hooks', 'README.md', 'LICENSE']) {

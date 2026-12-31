@@ -87,6 +87,9 @@ const pins = {
       'parity/test.mjs',
       'parity/cases.json',
       'ci-cd.json',
+      'js/templates/index.json',
+      'js/index.d.ts',
+      'tests/template-tasks.test.js',
       ...Object.values(
         JSON.parse(read('parity/inventory.json')).adapters
       ).flat(),
@@ -110,6 +113,10 @@ for (const path of [
     'package',
     'index',
     'projects',
+    'paths',
+    'release',
+    'tasks',
+    'templates',
     'catalog',
     'diagnostics',
     'migration',

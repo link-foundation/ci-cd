@@ -19,7 +19,7 @@ jobs:
     with:
       rust-template-applied: true
       source-sha: ${{ github.sha }}
-      javascript-command: npm ci --ignore-scripts --no-audit --no-fund && node --test tests/pipeline.test.js && node parity/test.mjs js
+      javascript-command: npm ci --ignore-scripts --no-audit --no-fund && node --test tests/pipeline.test.js tests/template-tasks.test.js && node parity/test.mjs js
       parity-command: node parity/check.mjs
       translation-command: node parity/generate.mjs --check
 

@@ -91,3 +91,56 @@ export function versionBump(
   minor: number,
   patch: number
 ): number;
+
+export interface Template {
+  language: Language;
+  revision: string;
+  sha256: string;
+  count: number;
+  tasks: Record<string, string[]>;
+  workflows: Record<string, string[]>;
+  files: string[];
+}
+export interface TemplateOptions {
+  group?: 'all' | 'scripts' | 'actions' | 'workflows';
+}
+export interface TemplateComparison {
+  path: string;
+  status: 'matched' | 'different' | 'missing';
+}
+export function template(language: Language): Template;
+export function templateFile(language: Language, path: string): string;
+export function templateJob(
+  language: Language,
+  workflow: string,
+  job: string
+): Record<string, unknown>;
+export function compareTemplate(
+  root: string,
+  language: Language,
+  options?: TemplateOptions
+): TemplateComparison[];
+export function installTemplate(
+  root: string,
+  language: Language,
+  options?: TemplateOptions
+): TemplateComparison[];
+export function taskCommand(
+  language: Language,
+  name: string,
+  args?: string[]
+): string[];
+export function runTask(
+  root: string,
+  language: Language,
+  name: string,
+  args?: string[]
+): number;
+export function checkJobs(
+  needs: Record<string, { result: string }>,
+  required?: string[]
+): { passed: string[]; skipped: string[]; failed: string[]; ok: boolean };
+export function nextVersion(
+  current: string,
+  bumps: Array<'patch' | 'minor' | 'major'>
+): string;

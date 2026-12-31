@@ -1,7 +1,11 @@
-import { lstatSync, readFileSync, readdirSync, realpathSync } from 'node:fs';
-import { join } from 'node:path';
+import { lstatSync, readFileSync, readdirSync } from 'node:fs';
+import { fileURLToPath } from 'node:url';
+import { taskCommand } from './templates.js';
+import { safePath } from './paths.js';
 import { profiles, stages, defaults } from './catalog.js';
 import { changeScope } from './policy.js';
+
+export { safePath };
 
 const ignored = new Set([
   'node_modules',
@@ -22,23 +26,6 @@ const ignored = new Set([
 ]);
 export const configPath = 'ci-cd.json';
 export const workflowPath = '.github/workflows/ci-cd.yml';
-
-export function safePath(root, path) {
-  let current = realpathSync(root);
-  if (path === '.') {
-    return current;
-  }
-  for (const part of path.split('/')) {
-    if (!part || part === '.' || part === '..' || /[\\:\0\r\n]/.test(part)) {
-      throw new Error(`Invalid repository path: ${path}`);
-    }
-    current = join(current, part);
-    if (lstatSync(current, { throwIfNoEntry: false })?.isSymbolicLink()) {
-      throw new Error(`Refusing symlink: ${path}`);
-    }
-  }
-  return current;
-}
 
 export function read(root, path) {
   const file = safePath(root, path);
@@ -130,6 +117,23 @@ function validateSteps(steps) {
   }
 }
 
+function resolveTasks(language, steps) {
+  for (const [stage, commands] of Object.entries(steps)) {
+    steps[stage] = commands.map((argv) => {
+      if (argv[0] !== '@template') {
+        return argv;
+      }
+      const [, name, ...args] = argv;
+      taskCommand(language, name, args);
+      const engine = fileURLToPath(
+        new globalThis.URL('../bin/ci-cd.js', import.meta.url)
+      );
+      return ['node', engine, 'task', language, name, '--', ...args];
+    });
+  }
+  return steps;
+}
+
 export function configure(root = '.', config) {
   const raw = config === undefined ? read(root, configPath) : undefined;
   const settings =
@@ -166,7 +170,7 @@ export function configure(root = '.', config) {
     if (!resolved.test?.length) {
       throw new Error(`Missing test for ${id}`);
     }
-    return { id, language, path, steps: resolved };
+    return { id, language, path, steps: resolveTasks(language, resolved) };
   });
 }
 
