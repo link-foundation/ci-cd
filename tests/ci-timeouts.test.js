@@ -145,6 +145,18 @@ describe('CI timeout policy', () => {
 const MAX_BUDGET_SHARE_PERCENT = 70;
 
 describe('CI execution budgets', () => {
+  it('includes the root action install in the native job budget', () => {
+    const budgets = getStepBudgetSeconds(
+      readWorkflow('.github/workflows/native.yml'),
+      'native'
+    );
+    const install = budgets.find(
+      ({ label }) => label === 'Action runtime install'
+    );
+    expect(install.seconds).toBe(120);
+    expect(install.conditions).toEqual(["matrix.language == 'go'"]);
+  });
+
   it('lets publish and Docker waits complete their default propagation window', async () => {
     let publishWaitSeconds = 0;
     await waitForVersionOnRegistry({

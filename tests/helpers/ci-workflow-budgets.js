@@ -195,7 +195,7 @@ export function readWorkflows() {
 
 export function readActions(
   directory = '.github/actions',
-  actions = new Map()
+  actions = new Map([['./', parse(readFileSync('action.yml', 'utf8'))]])
 ) {
   for (const entry of readdirSync(directory, { withFileTypes: true })) {
     if (entry.isDirectory() && entry.name !== 'node_modules') {
