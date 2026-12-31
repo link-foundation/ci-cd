@@ -54,3 +54,15 @@ jobs:
       - name: Migrate and test an offline Go and JavaScript repository
         if: matrix.language == 'go'
         run: node examples/mixed-pipeline.mjs
+      - name: Read changesets through the local action
+        if: matrix.language == 'go'
+        id: changes
+        uses: ./
+        with:
+          language: js
+          task: check-changesets
+      - name: Verify the action exposes named outputs
+        if: matrix.language == 'go'
+        env:
+          COUNT: ${{ fromJSON(steps.changes.outputs.results).changeset_count }}
+        run: '[[ "$COUNT" =~ ^[0-9]+$ ]]'

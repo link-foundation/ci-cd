@@ -231,14 +231,20 @@ export function runTask(root, language, name, args = []) {
     return result.status;
   };
   // Recursive scans must not include files staged by the scanner itself.
-  if (name === 'size' || name === 'check-file-size') {
-    return isolatedScan(language, argv, invoke);
+  // The JS changeset reader also works entirely from cwd and its own
+  // imports. Allow it during incremental migration of a customized template.
+  if (
+    name === 'size' ||
+    name === 'check-file-size' ||
+    (language === 'js' && name === 'check-changesets')
+  ) {
+    return isolatedTask(language, argv, invoke);
   }
   return stage(root, language, 'scripts', () => invoke(argv));
 }
 
-function isolatedScan(language, [path, ...args], invoke) {
-  const temp = mkdtempSync(join(tmpdir(), 'ci-cd-scan-'));
+function isolatedTask(language, [path, ...args], invoke) {
+  const temp = mkdtempSync(join(tmpdir(), 'ci-cd-task-'));
   try {
     installTemplate(temp, language);
     const entry = safePath(temp, path);

@@ -125,6 +125,12 @@ it('runs the real changeset reader without a scripts tree and preserves Actions 
       /has_changesets=true\nchangeset_count=1/
     );
     assert.equal(existsSync(join(root, 'scripts')), false);
+    put('scripts/check-artifact-archive.mjs', 'custom');
+    assert.match(cli(['task', 'js', 'check-changesets']), /changeset_count=1/);
+    assert.equal(
+      readFileSync(join(root, 'scripts/check-artifact-archive.mjs'), 'utf8'),
+      'custom'
+    );
     assert.deepEqual(
       JSON.parse(
         cli(['template', 'js', '--workflow', 'release.yml', '--job', 'lint'])
