@@ -18,7 +18,17 @@ const scriptPath = fileURLToPath(
 );
 
 function runGit(root, args) {
-  const result = spawnSync('git', args, {
+  // These tiny throwaway repositories never need automatic maintenance.
+  // Configure identity in the same process as each operation.
+  const options = [
+    '-c',
+    'maintenance.auto=false',
+    '-c',
+    'user.name=CI Test',
+    '-c',
+    'user.email=ci@example.com',
+  ];
+  const result = spawnSync('git', [...options, ...args], {
     cwd: root,
     encoding: 'utf8',
   });
@@ -41,8 +51,6 @@ function createMergeCommitFixture() {
   const root = mkdtempSync(path.join(tmpdir(), 'detect-code-changes-'));
 
   runGit(root, ['init', '-b', 'main']);
-  runGit(root, ['config', 'user.email', 'ci@example.com']);
-  runGit(root, ['config', 'user.name', 'CI Test']);
 
   writeFileSync(path.join(root, 'README.md'), '# Fixture\n');
   commit(root, 'Initial commit');
@@ -70,8 +78,6 @@ function createChangeFixture(filePath, eventName, options = {}) {
   const root = mkdtempSync(path.join(tmpdir(), 'detect-code-changes-'));
 
   runGit(root, ['init', '-b', 'main']);
-  runGit(root, ['config', 'user.email', 'ci@example.com']);
-  runGit(root, ['config', 'user.name', 'CI Test']);
 
   writeFileSync(path.join(root, 'README.md'), '# Fixture\n');
   mkdirSync(path.join(root, packageRoot), { recursive: true });
@@ -112,11 +118,9 @@ function runDetectCodeChanges(root, eventName, range = {}) {
       ...blankEnv(process.env, (key) => /^(GITHUB_|CI$|JS_ROOT$)/.test(key)),
       GITHUB_EVENT_NAME: eventName,
       GITHUB_OUTPUT: outputFile,
-      ...(eventName === 'push'
-        ? {
-            GITHUB_BEFORE_SHA: spawnGit(root, ['rev-parse', 'HEAD^1']),
-            GITHUB_AFTER_SHA: spawnGit(root, ['rev-parse', 'HEAD']),
-          }
+      ...(eventName === 'push' &&
+      !(range.GITHUB_BEFORE_SHA && range.GITHUB_AFTER_SHA)
+        ? pushRangeOf(root)
         : {}),
       ...range,
     },
@@ -335,8 +339,6 @@ function createMultiCommitFixture() {
   const root = mkdtempSync(path.join(tmpdir(), 'detect-code-changes-push-'));
 
   runGit(root, ['init', '-b', 'main']);
-  runGit(root, ['config', 'user.email', 'ci@example.com']);
-  runGit(root, ['config', 'user.name', 'CI Test']);
 
   writeFileSync(path.join(root, 'package.json'), '{ "name": "fixture" }\n');
   commit(root, 'Initial commit');
@@ -457,8 +459,6 @@ const MARKER =
 function createRepo() {
   const root = mkdtempSync(path.join(tmpdir(), 'detect-code-changes-raw-'));
   runGit(root, ['init', '-b', 'main']);
-  runGit(root, ['config', 'user.email', 'ci@example.com']);
-  runGit(root, ['config', 'user.name', 'CI Test']);
   writeFileSync(path.join(root, 'package.json'), '{ "name": "fixture" }\n');
   commit(root, 'Initial commit');
   return root;
@@ -485,10 +485,13 @@ function commitIndex(root, message) {
 }
 
 function pushRangeOf(root) {
-  return {
-    GITHUB_BEFORE_SHA: spawnGit(root, ['rev-parse', 'HEAD^1']),
-    GITHUB_AFTER_SHA: spawnGit(root, ['rev-parse', 'HEAD']),
-  };
+  const [before, after] = spawnGit(root, ['rev-parse', 'HEAD^1', 'HEAD']).split(
+    /\r?\n/
+  );
+  if (!before || !after) {
+    throw new Error('Expected both commits in the push range');
+  }
+  return { GITHUB_BEFORE_SHA: before, GITHUB_AFTER_SHA: after };
 }
 
 // Only an empty regular placeholder or the exact generator marker qualifies;
