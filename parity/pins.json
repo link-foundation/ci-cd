@@ -4,7 +4,7 @@
     "version": "0.31.3",
     "integrity": "sha512-sK8droiJkjg2v/iuKCr29hUri2k4gwMkPC7t8woHiiZomyPP5lz2lll3/pfn27f5vvXpR6Fxdr/GSGAsQnjprg=="
   },
-  "lock": "4c0325abc7540609cf1c78a24fcb0b83456d5d4eeb04e47923252bcc5088a37d",
+  "lock": "8f6206168ba0adc1f79bcfeafd83b982d111e6dc1a74da92df9322e82f4ef921",
   "evidence": {
     "parity/inventory.json": "8c69c81735eebb219af7c7e14a19b75b752c6b58a5f5de34c126aede063a8768",
     "parity/dependencies.mjs": "961e92615e9dcf8895f914cf87c042615b004e45242756c252fa9274ccbb9eec",
