@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
 import {
+  chmodSync,
   existsSync,
   mkdtempSync,
   readFileSync,
@@ -59,6 +60,44 @@ function verifyLocalActions(workflow, catalog) {
 
 const evidence = 'dev/log/issues/9/pulls/10';
 const pins = JSON.parse(readFileSync(`${evidence}/revisions.json`));
+it('keeps version writer helpers out of git status and git add -A', () => {
+  if (process.platform === 'win32') {
+    return;
+  }
+  fixture((root, put, cli) => {
+    const init = spawnSync('git', ['init', '-q'], { cwd: root });
+    assert.equal(init.status, 0);
+    // Intercept the interpreters before any release code runs.
+    for (const command of ['python3', 'bun']) {
+      put(
+        `.git/${command}`,
+        `#!/bin/sh
+set -eu
+test -f "$1"
+git status --porcelain
+git add --dry-run -A
+echo "$1"
+`
+      );
+      chmodSync(join(root, '.git', command), 0o755);
+    }
+    for (const language of ['go', 'cpp', 'python']) {
+      const entry = cli(['task', language, 'version-and-commit'], 0, {
+        PATH: `${join(root, '.git')}:${process.env.PATH}`,
+      }).trim();
+      assert.match(
+        entry,
+        /^\/[^\n]+\/scripts\/version[-_]and[-_]commit\.(mjs|py)$/
+      );
+      assert.equal(existsSync(entry), false);
+      cli(['task', language, 'version-and-commit'], 2, {
+        PATH: `${join(root, '.git')}:${process.env.PATH}`,
+        TMPDIR: root,
+      });
+    }
+  });
+});
+
 it('covers every pinned script, helper, action, workflow and job in the source inventory', () => {
   assert.deepEqual(Object.keys(ci.profiles).sort(), Object.keys(pins).sort());
   for (const [language, revision] of Object.entries(pins)) {

@@ -8,12 +8,12 @@
   "evidence": {
     "parity/inventory.json": "8c69c81735eebb219af7c7e14a19b75b752c6b58a5f5de34c126aede063a8768",
     "parity/dependencies.mjs": "961e92615e9dcf8895f914cf87c042615b004e45242756c252fa9274ccbb9eec",
-    "parity/test.mjs": "21e48c1e479706ac7756e7dcef51bbaa97d40270a28ab1f058c66415a9791d3f",
+    "parity/test.mjs": "e6fbe1ede798fbb75eaaf46783300d62b53b18ccd0b4275c11770cab39950efb",
     "parity/cases.json": "87f0865854fb05742a0d2bfcc6aaec6428a90b9c0dd6f1ca0f85931f42174565",
     "ci-cd.json": "d48f32f86a4bbcbadc389387107499bdace518d4d8aea642649f60e8fb4080f4",
     "js/templates/index.json": "df00cabb64890aac490147dce182a53bd99adb54cf3cebaa12063e9a304f0004",
     "js/index.d.ts": "bd2ce2be82cc0516a72beb5bad79ac94a6eb682dba1a5a644c81c7019e98f464",
-    "tests/template-tasks.test.js": "b9d8c3938a25ce88d7f31f5244b373a0850cc0d61cd4aaddb70406b5d517d00d",
+    "tests/template-tasks.test.js": "69e58fd30415dd109d3bd5b307dc74b35a3551a586f5004c9635f971f6c270f5",
     "examples/template-clients/Task.cs": "f3e14911c4d1e6d2e49bdbc430dd006e7a1951952aaed0a0c1656e55355b2527",
     "examples/template-clients/Task.csproj": "c424770de38693a706e596574189adbcdc2391200b53521a0083a28e23ff1730",
     "examples/template-clients/Task.java": "8133e29348d1fe27989fdcc3d4d273da2b2f5707e7c283c6768bed4ba8a5fc07",
@@ -108,7 +108,7 @@
       "reason": "Unexpected character \"^\" (line 35)"
     },
     "js/templates.js": {
-      "sha256": "f2ca874620983f186c2b2f19146c15239421e54940539676a12d46a7bc6e3aeb",
+      "sha256": "61073b5c2e86bde3c3f69df3058ec9278f12ca6e613636e1b5874a4cdffa982a",
       "reason": "Unexpected character \"^\" (line 85)"
     },
     "js/catalog.js": {

@@ -161,6 +161,12 @@ function client() {
 
 function verifyTask(family, root, invoke) {
   const entry = ['task', '--root', root, family];
+  if (family === 'python') {
+    const manifest = join(root, 'pyproject.toml');
+    writeFileSync(manifest, '[project]\nversion = "1.2.3"\n');
+    invoke([...entry, 'bump-version', '--', 'minor', '--skip-changelog']);
+    assert.match(readFileSync(manifest, 'utf8'), /version = "1\.3\.0"/);
+  }
   if (family === 'rust') {
     assert.match(
       invoke([...entry, 'check-required-docs', '--', '--list']),
@@ -182,6 +188,12 @@ function verifyTask(family, root, invoke) {
     const file = `sample.${suffix}`;
     const git = (...args) => compile('git', args, root);
     git('init', '-q');
+    if (family === 'python' || family === 'cpp') {
+      assert.match(
+        invoke([...entry, 'version-and-commit', '--', '--help']),
+        /--bump-type/
+      );
+    }
     writeFileSync(join(root, file), '// Sample.\n');
     git('add', file);
     invoke([...entry, 'size']);

@@ -95,6 +95,8 @@ Install the consumer's tooling and script dependencies first. The action install
 
 Use an isolated checkout with one task at a time. For repository-relative imports the engine temporarily adds missing script files, refuses conflicting files or symlinks and removes unchanged additions on return. Size scans and the JS changeset reader run from a temporary installation so they cannot count those additions. The PHP scanner uses the consumer working directory for project discovery. The Go scanner runs on Node with built-in modules. JS release tasks follow the workflow's Node runtime.
 
+The Go, Python and C++ `version-and-commit` tasks run from a temporary directory outside the Git checkout to keep helper files out of release commits. Set `TMPDIR` outside the checkout for these tasks. Python's version writer and `bump-version` read the consumer manifest from the working directory and use the packaged bump helper.
+
 **Direct tasks have the authority of their process.** Some modify files, create commits, push or publish. Run trusted selections only. Keep untrusted inputs out of task names, commands and privileged contexts. Retain the caller's checks, conditions, permissions, runner selection, environments and writer concurrency. Use [guarded delivery](pipeline.md#configure-commands) for configured publication. A direct task does not apply those delivery guards.
 
 ## Inspect and synchronize

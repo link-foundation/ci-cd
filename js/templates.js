@@ -11,7 +11,7 @@ import {
   rmdirSync,
 } from 'node:fs';
 import { tmpdir } from 'node:os';
-import { dirname, join } from 'node:path';
+import { dirname, join, isAbsolute, relative, sep } from 'node:path';
 import { createHash } from 'node:crypto';
 import { gunzipSync } from 'node:zlib';
 import { spawnSync } from 'node:child_process';
@@ -230,24 +230,70 @@ export function runTask(root, language, name, args = []) {
     }
     return result.status;
   };
-  // Recursive scans must not include files staged by the scanner itself.
+  // Recursive scans and writers using git status or git add -A must not
+  // include the runner's temporary scripts.
   // The JS changeset reader also works entirely from cwd and its own
   // imports. Allow it during incremental migration of a customized template.
   if (
     name === 'size' ||
     name === 'check-file-size' ||
-    (language === 'js' && name === 'check-changesets')
+    (language === 'js' && name === 'check-changesets') ||
+    (['go', 'cpp', 'python'].includes(language) &&
+      name === 'version-and-commit') ||
+    (language === 'python' && name === 'bump-version')
   ) {
-    return isolatedTask(language, argv, invoke);
+    return isolatedTask(root, language, argv, invoke);
   }
   return stage(root, language, 'scripts', () => invoke(argv));
 }
 
-function isolatedTask(language, [path, ...args], invoke) {
+function adaptPythonWriter(temp) {
+  for (const file of ['version_and_commit.py', 'bump_version.py']) {
+    const path = `scripts/${file}`;
+    const text = templateFile('python', path);
+    const root = 'project_root = script_dir.parent';
+    const helper = 'project_root / "scripts" / "bump_version.py"';
+    if (
+      !text.includes(root) ||
+      (file === 'version_and_commit.py' && !text.includes(helper))
+    ) {
+      throw new Error('Review Python project discovery and version helper');
+    }
+    writeFileSync(
+      safePath(temp, path),
+      text
+        .replace(root, 'project_root = Path.cwd()')
+        .replace(helper, 'script_dir / "bump_version.py"')
+    );
+  }
+}
+
+function isolatedTask(root, language, [path, ...args], invoke) {
   const temp = mkdtempSync(join(tmpdir(), 'ci-cd-task-'));
   try {
+    if (/\/version[-_]and[-_]commit\./.test(path)) {
+      const repo = spawnSync('git', ['rev-parse', '--show-toplevel'], {
+        cwd: root,
+        encoding: 'utf8',
+      });
+      if (repo.status !== 0) {
+        throw new Error('Version commits require a Git checkout');
+      }
+      const offset = relative(repo.stdout.trimEnd(), safePath(temp, '.'));
+      if (!isAbsolute(offset) && !offset.startsWith(`..${sep}`)) {
+        throw new Error('Set TMPDIR outside the release checkout');
+      }
+    }
     installTemplate(temp, language);
     const entry = safePath(temp, path);
+    if (
+      language === 'python' &&
+      ['scripts/bump_version.py', 'scripts/version_and_commit.py'].includes(
+        path
+      )
+    ) {
+      adaptPythonWriter(temp);
+    }
     if (language === 'php') {
       // The PHP template normally discovers the package by walking up from
       // scripts/src. The scanner lives outside the checkout in this mode.
