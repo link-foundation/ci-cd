@@ -18,6 +18,8 @@ Discovery uses the explicit project list when present. Otherwise it walks real d
 
 The checklist lists every configured project with its corresponding template and enabled stages. It also shows repository-wide evidence from parsed workflow commands, job dependencies, permissions, runner labels, timeouts, trigger settings and files. A checked box means evidence was found in at least one place. Inspect the reported paths for coverage. For example, an audit job might run only on a schedule. Static inspection cannot prove job success, registry access or effective branch protections. Missing optional features such as containers are visible too. Use `--strict` to fail on any gap. Exit codes are 0 for success, 1 for diagnostic errors, strict gaps or synchronization drift, and 2 for invalid input or command failures. The CLI writes errors to stderr. Pipeline subprocesses inherit all streams.
 
+For task evidence, put a literal `ci-cd task FAMILY NAME` or `node bin/ci-cd.js task FAMILY NAME` on its own line, or use the pinned action. Inspecting a job with `ci-cd template` does not execute it. The checklist ignores jobs and steps with a constant false condition. It checks literal runner labels and simple matrix references including `include` entries. Dynamic labels and `-latest` aliases cannot establish a runner pin. The scanner does not evaluate shell scripts or GitHub expressions.
+
 ## Migrate and synchronize
 
 Choose an immutable **ci-cd repository** commit that contains the action. From this checkout, preview the diff, inspect the commands, then apply and verify it locally.

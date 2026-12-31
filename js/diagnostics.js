@@ -26,8 +26,34 @@ function taskEvidence(language, name) {
   return name === 'size' ? [path, 'file-size'] : [path, ...args];
 }
 
+function enabled(item) {
+  return !/^(?:false|\$\{\{\s*false\s*\}\})$/i.test(String(item.if).trim());
+}
+
+function commandEvidence(line) {
+  if (/^\s*(?:#|(?:echo|printf)\s)/.test(line)) {
+    return [];
+  }
+  const cli = line.match(
+    /^\s*(?:ci-cd|node\s+(?:\.\/)?bin\/ci-cd\.js)\s+(.+)$/
+  );
+  if (!cli) {
+    return [line];
+  }
+  const [command, language, name] = cli[1].split(/\s+/);
+  if (
+    command === 'task' &&
+    /^\w+$/.test(language ?? '') &&
+    /^[\w/-]+$/.test(name ?? '')
+  ) {
+    return taskEvidence(language, name);
+  }
+  // Inspection arguments can include job names such as publish or test.
+  return [];
+}
+
 function commandsOf(step) {
-  if (step.if === false || step.if === 'false') {
+  if (!enabled(step)) {
     return [];
   }
   const inputs = step.with;
@@ -41,10 +67,7 @@ function commandsOf(step) {
   }
   return [
     step.uses,
-    step.run
-      ?.split(/\r?\n/)
-      .filter((line) => !/^\s*(?:#|(?:echo|printf)\s)/.test(line))
-      .join('\n'),
+    ...(step.run ?? '').split(/\r?\n/).flatMap(commandEvidence),
   ];
 }
 
@@ -106,9 +129,7 @@ function workflows(root, errors) {
       if (!data?.on || !data.jobs || !Object.keys(data.jobs).length) {
         throw new Error('Expected triggers and jobs');
       }
-      const jobs = Object.values(data.jobs).filter(
-        (job) => job.if !== false && job.if !== 'false'
-      );
+      const jobs = Object.values(data.jobs).filter(enabled);
       const commands = jobs
         .flatMap((job) => [job.uses, ...(job.steps ?? []).flatMap(commandsOf)])
         .filter(Boolean);
@@ -118,6 +139,42 @@ function workflows(root, errors) {
     }
   }
   return results;
+}
+
+function pinnedRunner(job) {
+  if (job.uses) {
+    return true;
+  }
+  const runner = job['runs-on'];
+  const labels = [runner?.labels ?? runner].flat();
+  const matrix = job.strategy?.matrix;
+  const pinned = (value) =>
+    typeof value === 'string' &&
+    Boolean(value.trim()) &&
+    !/\$\{\{|-latest/i.test(value);
+  return (
+    labels.length > 0 &&
+    labels.every((label) => {
+      const key = /^\$\{\{\s*matrix\.([\w-]+)\s*\}\}$/.exec(label)?.[1];
+      if (!key) {
+        return pinned(label);
+      }
+      const values = matrix?.[key] ?? [];
+      const include = matrix?.include ?? [];
+      if (!Array.isArray(values) || !Array.isArray(include)) {
+        return false;
+      }
+      const candidates = [...values];
+      for (const row of include) {
+        if (row && Object.hasOwn(row, key)) {
+          candidates.push(row[key]);
+        } else if (!values.length) {
+          return false;
+        }
+      }
+      return candidates.length > 0 && candidates.every(pinned);
+    })
+  );
 }
 
 function evidence(files, projects) {
@@ -162,9 +219,7 @@ function evidence(files, projects) {
   record('orderedJobs', ({ jobs }) => jobs.some((job) => job.needs));
   record(
     'runnerPins',
-    ({ jobs }) =>
-      jobs.some((job) => job['runs-on']) &&
-      jobs.every((job) => !String(job['runs-on']).includes('-latest'))
+    ({ jobs }) => jobs.some((job) => job['runs-on']) && jobs.every(pinnedRunner)
   );
   record(
     'timeouts',

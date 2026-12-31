@@ -352,6 +352,68 @@ jobs:
   });
 });
 
+it('recognizes literal CLI tasks without crediting inspections or disabled jobs and steps', () => {
+  fixture((root, put) => {
+    put('go.mod', 'module demo');
+    const file = '.github/workflows/check.yml';
+    put(
+      file,
+      `on: push
+jobs:
+  disabled:
+    if: \${{ false }}
+    steps:
+      - run: npm test
+  active:
+    runs-on: ubuntu-24.04
+    steps:
+      - if: \${{false}}
+        run: gitleaks
+      - run: |
+          ci-cd task go size --root backend
+          node bin/ci-cd.js task js check-changesets
+          ci-cd template js --workflow release.yml --job publish
+          ci-cd sync js --group scripts --check
+`
+    );
+    const report = ci.diagnose(root);
+    assert.deepEqual(report.errors, []);
+    assert.deepEqual(report.checks.size, [file]);
+    assert.deepEqual(report.checks.version, [file]);
+    for (const signal of ['release', 'test', 'secrets']) {
+      assert.ok(report.missing.includes(signal), signal);
+    }
+  });
+});
+
+it('checks actual runner labels before crediting matrix pins', () => {
+  fixture((root, put) => {
+    put('go.mod', 'module demo');
+    const file = '.github/workflows/check.yml';
+    const check = (labels) => {
+      put(
+        file,
+        `on: push
+jobs:
+  test:
+    strategy:
+      matrix:
+        os: [ubuntu-24.04]
+        include:
+          - os: ${labels}
+    runs-on: \${{ matrix.os }}
+    steps:
+      - run: go test ./...
+`
+      );
+      return ci.diagnose(root).checks.runnerPins;
+    };
+    assert.deepEqual(check('macos-latest'), []);
+    assert.deepEqual(check('${{ inputs.runner }}'), []);
+    assert.deepEqual(check('macos-15'), [file]);
+  });
+});
+
 it('reports optional npm stages only when the project defines them', () => {
   fixture((root, put) => {
     put(
