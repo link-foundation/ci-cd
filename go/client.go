@@ -13,6 +13,11 @@ var policies = map[string]func(int, int, int) int{
 	"versionBump": VersionBump, "releaseDecision": ReleaseDecision,
 }
 
+// RunTask executes a packaged Go pipeline task with literal arguments.
+func RunTask(root, name string, args ...string) (int, error) {
+	return Run(append([]string{"task", "--root=" + root, "--", "go", name}, args...))
+}
+
 func Run(args []string) (int, error) {
 	if len(args) > 0 && args[0] == "policy" {
 		invalid := fmt.Errorf("invalid policy arguments")

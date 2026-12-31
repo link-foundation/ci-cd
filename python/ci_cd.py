@@ -15,6 +15,11 @@ POLICIES = {
 }
 
 
+def run_task(root, name, args=()):
+    """Run a packaged Python pipeline task with literal arguments."""
+    return run(["task", f"--root={root}", "--", "python", name, *args])
+
+
 def run(args):
     if args[:1] == ["policy"]:
         if len(args) != 5 or args[1] not in POLICIES or not all(

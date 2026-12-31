@@ -3,6 +3,11 @@ namespace LinkFoundation\CiCd;
 
 require_once __DIR__ . '/Policy.php';
 
+function runTask(string $root, string $name, array $args = []): int
+{
+    return run(array_merge(['task', '--root=' . $root, '--', 'php', $name], $args));
+}
+
 function run(array $args): int
 {
     if (($args[0] ?? '') === 'policy') {

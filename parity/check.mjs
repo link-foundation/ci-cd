@@ -106,6 +106,7 @@ assert.equal(sha(read('js/policy.js')), pins.source);
 for (const language of languages) {
   const paths = inventory.adapters[language];
   assert.ok(paths.length > 0);
+  assert.match(read(paths[0]), /\b(?:[Rr]unTask|(?:ci_)?run_task)\b/);
   for (const path of paths) {
     assert.ok(path.startsWith(`${language}/`));
     assert.match(read(path), /\brun\b|\bRun\b|ci_run/);

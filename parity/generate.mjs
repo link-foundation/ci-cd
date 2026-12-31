@@ -1,7 +1,13 @@
 import { dependencyDigest } from './dependencies.mjs';
 import { createTranslator } from '@link-foundation/universal-translator';
 import { createHash } from 'node:crypto';
-import { readFileSync, writeFileSync, mkdtempSync, rmSync } from 'node:fs';
+import {
+  readdirSync,
+  readFileSync,
+  writeFileSync,
+  mkdtempSync,
+  rmSync,
+} from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join, basename } from 'node:path';
 import assert from 'node:assert/strict';
@@ -90,6 +96,11 @@ const pins = {
       'js/templates/index.json',
       'js/index.d.ts',
       'tests/template-tasks.test.js',
+      ...readdirSync('examples/template-clients', { withFileTypes: true })
+        .filter((entry) => entry.isFile())
+        .map((entry) => entry.name)
+        .sort()
+        .map((name) => `examples/template-clients/${name}`),
       ...Object.values(
         JSON.parse(read('parity/inventory.json')).adapters
       ).flat(),

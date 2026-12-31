@@ -1,6 +1,9 @@
 import kotlin.system.exitProcess
 
 object CiCd {
+    fun runTask(root: String, name: String, args: List<String> = emptyList()): Int =
+        run(listOf("task", "--root=$root", "--", "kotlin", name) + args)
+
     fun run(args: List<String>): Int {
         if (args.firstOrNull() == "policy") {
             require(args.size == 5)

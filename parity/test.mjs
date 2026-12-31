@@ -16,6 +16,9 @@ process.chdir(fileURLToPath(new globalThis.URL('../', import.meta.url)));
 const language = process.argv[2];
 const build = mkdtempSync(join(tmpdir(), 'ci-cd-native-'));
 const binary = join(build, 'client');
+const example = 'examples/template-clients';
+const task = join(build, 'task');
+let driver = [task];
 const env = {
   ...process.env,
   CI_CD_ENGINE: resolve('bin/ci-cd.js'),
@@ -31,16 +34,31 @@ function compile(command, args, cwd = '.') {
 function client() {
   switch (language) {
     case 'js':
+      driver = null;
       return ['node', env.CI_CD_ENGINE];
     case 'python':
+      driver = ['python3', '-m', 'examples.template-clients.task'];
       return ['python3', 'python/ci_cd.py'];
     case 'php':
+      driver = ['php', `${example}/task.php`];
       return ['php', 'php/CiCd.php'];
     case 'go':
+      compile(
+        'go',
+        ['build', '-p', '1', '-o', task, `../${example}/task.go`],
+        'go'
+      );
       compile('go', ['build', '-p', '1', '-o', binary, './cmd/ci-cd'], 'go');
       break;
     case 'cpp':
     case 'c':
+      compile(language === 'cpp' ? 'g++' : 'gcc', [
+        '-Wall',
+        '-Werror',
+        `${example}/task.c`,
+        '-o',
+        task,
+      ]);
       compile(language === 'cpp' ? 'g++' : 'gcc', [
         '-Wall',
         '-Werror',
@@ -50,18 +68,36 @@ function client() {
       ]);
       break;
     case 'java':
-      compile('javac', ['-d', build, 'java/CiCd.java', 'java/Policy.java']);
+      compile('javac', [
+        '-d',
+        build,
+        'java/CiCd.java',
+        'java/Policy.java',
+        `${example}/Task.java`,
+      ]);
+      driver = ['java', '-cp', build, 'Task'];
       return ['java', '-cp', build, 'CiCd'];
     case 'kotlin':
       compile('kotlinc', [
         '-J-Xmx320m',
         'kotlin/CiCd.kt',
         'kotlin/Policy.kt',
+        `${example}/Task.kt`,
         '-d',
         build,
       ]);
+      driver = ['kotlin', '-cp', build, 'Task'];
       return ['kotlin', '-cp', build, 'CiCdKt'];
     case 'swift':
+      compile('swiftc', [
+        '-j',
+        '1',
+        'swift/CiCd.swift',
+        'swift/Policy.swift',
+        `${example}/main.swift`,
+        '-o',
+        task,
+      ]);
       compile('swiftc', [
         '-j',
         '1',
@@ -73,6 +109,15 @@ function client() {
       ]);
       break;
     case 'csharp':
+      compile('dotnet', [
+        'build',
+        example,
+        '--artifacts-path',
+        build,
+        '-m:1',
+        '--disable-build-servers',
+      ]);
+      driver = ['dotnet', join(build, 'bin/Task/debug/Task.dll')];
       compile('dotnet', [
         'build',
         'csharp',
@@ -97,9 +142,16 @@ function client() {
         ['package', '--list', '--allow-dirty', '--locked'],
         'rust'
       );
-      return [
-        resolve(env.CARGO_TARGET_DIR ?? 'rust/target', 'release/ci-cd-rust'),
-      ];
+      const release = resolve(env.CARGO_TARGET_DIR ?? 'rust/target', 'release');
+      compile('rustc', [
+        '--edition=2021',
+        `${example}/task.rs`,
+        '--extern',
+        `ci_cd=${release}/libci_cd.rlib`,
+        '-o',
+        task,
+      ]);
+      return [join(release, 'ci-cd-rust')];
     }
     default:
       throw new Error('Specify a language');
@@ -114,6 +166,7 @@ function verifyTask(family, root, invoke) {
       invoke([...entry, 'check-required-docs', '--', '--list']),
       /README.md/
     );
+    assert.match(invoke([root], 0, driver), /README.md/);
   } else {
     const suffix = {
       js: 'js',
@@ -132,14 +185,20 @@ function verifyTask(family, root, invoke) {
     writeFileSync(join(root, file), '// Sample.\n');
     git('add', file);
     invoke([...entry, 'size']);
+    if (driver) {
+      invoke([root], 0, driver);
+    }
     writeFileSync(join(root, file), '// x\n'.repeat(1501));
     invoke([...entry, 'size'], 1);
+    if (driver) {
+      invoke([root], 1, driver);
+    }
   }
   assert.equal(existsSync(join(root, 'scripts')), false);
 }
 
-function verify([cmd, ...prefix]) {
-  function invoke(args, status = 0) {
+function verify(clientCommand) {
+  function invoke(args, status = 0, [cmd, ...prefix] = clientCommand) {
     const result = spawnSync(cmd, [...prefix, ...args], {
       env,
       encoding: 'utf8',

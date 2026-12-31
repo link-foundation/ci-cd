@@ -316,3 +316,19 @@ it('keeps package identities, versions and pending upstream releases out of sync
     assert.ok(ci.templateFile('js', 'package.json').includes('lint-staged'));
   });
 });
+
+it('maps direct interpreter invocations in pinned workflow and action steps to callable tasks', () => {
+  for (const language of Object.keys(pins)) {
+    const { tasks, files } = ci.template(language);
+    const entryPoints = new Set(Object.values(tasks).map(([, path]) => path));
+    const calls =
+      /(?:^|[\s"'])(?:bun|node|php|bash|python3?|rust-script)\s+(?:run\s+)?["']?(?:\.\/)?((?:scripts|swift\/ci)\/[\w./-]+\.(?:py|mjs|sh|php|rs))\b/gm;
+    for (const path of files.filter(
+      (file) => file.endsWith('.yml') || file.endsWith('.yaml')
+    )) {
+      for (const [, entry] of ci.templateFile(language, path).matchAll(calls)) {
+        assert.ok(entryPoints.has(entry), `${language} ${path} needs ${entry}`);
+      }
+    }
+  }
+});

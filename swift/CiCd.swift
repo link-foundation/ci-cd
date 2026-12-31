@@ -3,6 +3,10 @@ import Foundation
 public enum CiCd {
     public enum Failure: Error { case invalidPolicy }
 
+    public static func runTask(_ root: String, _ name: String, _ args: [String] = []) throws -> Int32 {
+        try run(["task", "--root=" + root, "--", "swift", name] + args)
+    }
+
     public static func run(_ args: [String]) throws -> Int32 {
         if args.first == "policy" {
             guard args.count == 5 else { throw Failure.invalidPolicy }

@@ -3,6 +3,19 @@ pub use policy::*;
 
 use std::{env, io, process::Command};
 
+/// Run a packaged Rust pipeline task with literal arguments.
+pub fn run_task(root: &str, name: &str, args: &[String]) -> io::Result<i32> {
+    let mut command = vec![
+        "task".into(),
+        format!("--root={root}"),
+        "--".into(),
+        "rust".into(),
+        name.into(),
+    ];
+    command.extend_from_slice(args);
+    run(&command)
+}
+
 /// Execute a policy locally or invoke the shared repository engine with inherited streams.
 pub fn run(args: &[String]) -> io::Result<i32> {
     if args.first().map(String::as_str) == Some("policy") {

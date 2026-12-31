@@ -9,6 +9,12 @@ public final class CiCd {
         return n;
     }
 
+    public static int runTask(String root, String name, String... args) throws IOException, InterruptedException {
+        var command = new ArrayList<>(Arrays.asList("task", "--root=" + root, "--", "java", name));
+        command.addAll(Arrays.asList(args));
+        return run(command.toArray(String[]::new));
+    }
+
     public static int run(String... args) throws IOException, InterruptedException {
         if (args.length > 0 && args[0].equals("policy")) {
             if (args.length != 5) throw new IllegalArgumentException();

@@ -6,6 +6,9 @@ public static class CiCd
         int.TryParse(s, out int n) && n >= 0 && n.ToString() == s
             ? n : throw new ArgumentException("Invalid count");
 
+    public static int RunTask(string root, string name, params string[] args) =>
+        Run(["task", "--root=" + root, "--", "csharp", name, .. args]);
+
     public static int Run(params string[] args)
     {
         if (args.FirstOrDefault() == "policy")
