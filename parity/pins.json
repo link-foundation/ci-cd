@@ -13,7 +13,7 @@
     "ci-cd.json": "d48f32f86a4bbcbadc389387107499bdace518d4d8aea642649f60e8fb4080f4",
     "js/templates/index.json": "df00cabb64890aac490147dce182a53bd99adb54cf3cebaa12063e9a304f0004",
     "js/index.d.ts": "bd2ce2be82cc0516a72beb5bad79ac94a6eb682dba1a5a644c81c7019e98f464",
-    "tests/template-tasks.test.js": "c17039721c7d5c539f24193fd5feb893579a91e927b0cf8ef3657c47c7a230f6",
+    "tests/template-tasks.test.js": "6c9e24d2053390b991df5611517fe412c437479739555c1feb2fa485a16f6070",
     "examples/template-clients/Task.cs": "f3e14911c4d1e6d2e49bdbc430dd006e7a1951952aaed0a0c1656e55355b2527",
     "examples/template-clients/Task.csproj": "c424770de38693a706e596574189adbcdc2391200b53521a0083a28e23ff1730",
     "examples/template-clients/Task.java": "8133e29348d1fe27989fdcc3d4d273da2b2f5707e7c283c6768bed4ba8a5fc07",
@@ -116,8 +116,8 @@
       "reason": "Unexpected \"const\" after statement (line 3)"
     },
     "js/diagnostics.js": {
-      "sha256": "bf576f58ad67b7705b08e0c891b97aa4aab44d477a725ccf79d37a8fdc2be9ba",
-      "reason": "Unexpected character \"^\" (line 30)"
+      "sha256": "bc14497a3b3c483f5bb5abe4ebc3c798a0155e2fd2ec780bae925c9957a5783d",
+      "reason": "Unterminated text literal (line 10)"
     },
     "js/migration.js": {
       "sha256": "129e52c228f217f9d54e5e43eb2522e8bb39cef49d8228da4e0054d3632c4c08",

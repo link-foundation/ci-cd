@@ -414,6 +414,45 @@ jobs:
   });
 });
 
+it('finds checks in the actual workflow commands of every pinned family', () => {
+  const extra = {
+    go: ['format'],
+    java: ['format'],
+    cpp: ['secrets'],
+    swift: ['format', 'preflight', 'secrets'],
+    kotlin: ['format', 'recovery'],
+    php: ['recovery'],
+  };
+  const gaps = [];
+  for (const language of Object.keys(pins)) {
+    fixture((root, put) => {
+      put(
+        'ci-cd.json',
+        JSON.stringify({ projects: [{ language, path: '.' }] })
+      );
+      if (ci.template(language).files.includes('package.json')) {
+        put('package.json', ci.templateFile(language, 'package.json'));
+      }
+      ci.installTemplate(root, language, { group: 'workflows' });
+      const report = ci.diagnose(root);
+      assert.deepEqual(report.errors, [], language);
+      for (const signal of [
+        'changes',
+        'size',
+        'test',
+        'version',
+        'release',
+        ...(extra[language] ?? []),
+      ]) {
+        if (report.missing.includes(signal)) {
+          gaps.push(`${language} ${signal}`);
+        }
+      }
+    });
+  }
+  assert.deepEqual(gaps, []);
+});
+
 it('reports optional npm stages only when the project defines them', () => {
   fixture((root, put) => {
     put(

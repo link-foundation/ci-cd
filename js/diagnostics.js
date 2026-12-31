@@ -6,24 +6,39 @@ import { taskCommand } from './templates.js';
 import { renderWorkflow } from './migration.js';
 
 const signals = {
-  changes: /git diff|detect[-_ ](code[-_ ])?changes/i,
-  size: /max-lines|file[-_ ](size|line)|line[- ]limit/i,
-  format: /\b(fmt|format|prettier|ktlint|ruff)\b/i,
-  lint: /lint|clippy|checkstyle|phpstan|go vet/i,
-  test: /(?:\b(?:npm|cargo|bun|deno|go|swift|gradle|dotnet|composer|mvn)\s+(?:run\s+)?test\b|\b(?:pytest|ctest|phpunit)\b|node --test|\.test\.)/i,
+  changes:
+    /git diff|detect[-_ ](code[-_ ])?changes|\/scope\.py\b|ci\.py["']?\s+plan\b/i,
+  size: /max-lines|file[-_ ](size|line)|line[- ]limit|check_swift\.py|ci\.py["']?\s+files\b/i,
+  format:
+    /\b(fmt|format|prettier|ktlint(Check)?|ruff|gofmt|spotless:check|check_swift\.py)\b/i,
+  lint: /lint|clippy|checkstyle|phpstan|go vet|staticcheck|detekt/i,
+  test: /(?:\b(?:npm|cargo|bun|deno|go|swift|gradle|gradlew|dotnet|composer|mvnw?|quality\.py)\s+(?:run\s+)?test\b|\b(?:pytest|ctest|phpunit|test-package\.sh)\b|node --test|\.test\.)/i,
   build: /\b(build|assemble|compile|package)\b/i,
-  version: /changeset|changelog|version[- ]check/i,
-  release: /publish|create[- ]release|gh release/i,
-  secrets: /secretlint|gitleaks|secret[- ]scan|check[-_]secrets/i,
+  version: /changeset|changelog|version[- ]check|release\.py\s+release\b/i,
+  release:
+    /publish|create[-_ ](github[-_ ])?release|gh release|release\.py\s+release\b/i,
+  secrets:
+    /secretlint|gitleaks|secret[- ]scan|(?:check|scan)[-_]secrets|lint:secrets/i,
   docs: /lychee|markdownlint|check[-_](required[-_])?doc|validate-doc/i,
   containers: /docker|buildx|container:/i,
   workflows: /actionlint|zizmor|check-ci-workflows/i,
   audit: /(?<!no-)audit|dependency-review|dependabot/i,
-  preflight: /preflight|whoami/i,
+  preflight: /preflight|whoami|swift\/ci\/release\.py\s+prepare\b/i,
+  recovery: /retry|rerun|recover\.py|recheck-broken-links/i,
 };
-function taskEvidence(language, name) {
-  const [, path, ...args] = taskCommand(language, name);
-  return name === 'size' ? [path, 'file-size'] : [path, ...args];
+function taskEvidence(language, name, inputs = []) {
+  const [, path, mode] = taskCommand(language, name, inputs);
+  if (name === 'size') {
+    return [path, 'file-size'];
+  }
+  // Only the subcommand determines the behavior of these multi-purpose tools.
+  if (
+    ['ci', 'quality', 'release'].includes(name) &&
+    /^[a-z-]+$/.test(mode ?? '')
+  ) {
+    return [`${path} ${mode}`];
+  }
+  return [path];
 }
 
 function enabled(item) {
@@ -40,19 +55,19 @@ function commandEvidence(line) {
   if (!cli) {
     return [line];
   }
-  const [command, language, name] = cli[1].split(/\s+/);
+  const [command, language, name, ...args] = cli[1].split(/\s+/);
   if (
     command === 'task' &&
     /^\w+$/.test(language ?? '') &&
     /^[\w/-]+$/.test(name ?? '')
   ) {
-    return taskEvidence(language, name);
+    return taskEvidence(language, name, args.slice(args.indexOf('--') + 1));
   }
   // Inspection arguments can include job names such as publish or test.
   return [];
 }
 
-function commandsOf(step) {
+function commandsOf(step, defaults, root) {
   if (!enabled(step)) {
     return [];
   }
@@ -63,12 +78,33 @@ function commandsOf(step) {
     !String(inputs.task).includes('${{') &&
     !String(inputs.language).includes('${{')
   ) {
-    return taskEvidence(inputs.language, inputs.task);
+    const args = String(inputs.arguments).includes('${{')
+      ? []
+      : JSON.parse(inputs.arguments ?? '[]');
+    return taskEvidence(inputs.language, inputs.task, args);
   }
-  return [
-    step.uses,
-    ...(step.run ?? '').split(/\r?\n/).flatMap(commandEvidence),
-  ];
+  return scriptCommands(step, defaults, root);
+}
+
+function scriptCommands(step, defaults, root) {
+  const run = (step.run ?? '').split(/\r?\n/).flatMap(commandEvidence);
+  const commands = [step.uses, ...run];
+  if (run.some((line) => /quality\.py\s+fast\b/.test(line))) {
+    const tasks = step.env?.TASKS;
+    const key = /^\$\{\{\s*inputs\.([\w-]+)\s*\}\}$/.exec(tasks)?.[1];
+    commands.push(key ? defaults?.[key]?.default : tasks);
+  }
+  if (
+    root &&
+    !step['working-directory'] &&
+    run.some((line) => /^\s*npm test\s*$/.test(line))
+  ) {
+    const script = JSON.parse(read(root, 'package.json') ?? '{}').scripts?.test;
+    if (typeof script === 'string') {
+      commands.push(...commandEvidence(script));
+    }
+  }
+  return commands;
 }
 
 function observedStages(root, { path, steps }) {
@@ -101,7 +137,7 @@ function scheduledCommands(projects) {
             /[\\/]bin[\\/]ci-cd\.js$/.test(argv[1])
           ) {
             try {
-              return taskEvidence(argv[3], argv[4]);
+              return taskEvidence(argv[3], argv[4], argv.slice(6));
             } catch {
               // A hand-written node command can name a different engine.
               return [];
@@ -130,8 +166,21 @@ function workflows(root, errors) {
         throw new Error('Expected triggers and jobs');
       }
       const jobs = Object.values(data.jobs).filter(enabled);
+      const inputs = data.on.workflow_call?.inputs;
       const commands = jobs
-        .flatMap((job) => [job.uses, ...(job.steps ?? []).flatMap(commandsOf)])
+        .flatMap((job) => [
+          job.uses,
+          ...(job.steps ?? []).flatMap((step) =>
+            commandsOf(
+              step,
+              inputs,
+              job.defaults?.run?.['working-directory'] ||
+                data.defaults?.run?.['working-directory']
+                ? undefined
+                : root
+            )
+          ),
+        ])
         .filter(Boolean);
       results.push({ path, text, data, jobs, commands });
     } catch (error) {
@@ -225,9 +274,6 @@ function evidence(files, projects) {
     'timeouts',
     ({ jobs }) =>
       jobs.length && jobs.every((job) => job.uses || job['timeout-minutes'] > 0)
-  );
-  record('recovery', (file) =>
-    file.commands.some((command) => /retry|rerun/i.test(command))
   );
   if (checks.synchronized.length) {
     for (const name of [
