@@ -490,7 +490,7 @@ it('maps direct interpreter invocations in pinned workflow and action steps to c
     const { tasks, files } = ci.template(language);
     const entryPoints = new Set(Object.values(tasks).map(([, path]) => path));
     const calls =
-      /(?:^|[\s"'])(?:bun|node|php|bash|python3?|rust-script)\s+(?:run\s+)?["']?(?:\.\/)?((?:scripts|swift\/ci)\/[\w./-]+\.(?:py|mjs|sh|php|rs))\b/gm;
+      /(?:^|[\s"'])(?:bun|node|php|bash|python3?|rust-script)\s+(?:run\s+)?["']?(?:\.\/)?((?:scripts|swift\/ci|experiments)\/[\w./-]+\.(?:py|mjs|sh|php|rs))\b/gm;
     for (const path of files.filter(
       (file) => file.endsWith('.yml') || file.endsWith('.yaml')
     )) {
@@ -500,3 +500,123 @@ it('maps direct interpreter invocations in pinned workflow and action steps to c
     }
   }
 });
+
+itUnless(sandboxed, noPosixShell)(
+  'runs both Rust prerequisites without counting the dispatcher as checkout drift',
+  () => {
+    fixture((root, put, cli) => {
+      const git = (...args) => {
+        const result = spawnSync('git', args, { cwd: root, encoding: 'utf8' });
+        assert.equal(result.status, 0, result.stderr);
+        return result.stdout.trim();
+      };
+      git('init', '-q');
+      put('port.js', 'export const ok = true;\n');
+      git('add', 'port.js');
+      git(
+        '-c',
+        'user.name=Fixture',
+        '-c',
+        'user.email=fixture@example.invalid',
+        'commit',
+        '-qm',
+        'port'
+      );
+      const env = {
+        EXPECTED_SHA: git('rev-parse', 'HEAD'),
+        JAVASCRIPT_COMMAND: 'test -f port.js',
+        PARITY_COMMAND: 'test ! -e scripts',
+        TRANSLATION_COMMAND: 'git diff --exit-code',
+        PROJECT_DIRECTORY: '.',
+        GITHUB_OUTPUT: '',
+      };
+      for (const gate of [
+        'run-javascript-first',
+        'run-javascript-first-auto',
+      ]) {
+        const args = ['task', 'rust', gate];
+        assert.match(cli(args, 0, env), /TRANSLATION_COMMAND/);
+        cli(args, 1, { ...env, TRANSLATION_COMMAND: 'touch drift' });
+        rmSync(join(root, 'drift'));
+        assert.equal(git('status', '--porcelain'), '');
+      }
+    });
+  }
+);
+
+it('packages pipeline checks invoked outside the main script trees', () => {
+  fixture((root, put, cli) => {
+    const args = ['sync', 'kotlin', '--group', 'checks'];
+    cli([...args, '--check'], 1);
+    cli([...args, '--apply']);
+    cli([...args, '--check']);
+    assert.deepEqual(readdirSync(root), ['tests']);
+    put('tests/reporter.cjs', 'custom');
+    cli([...args, '--apply'], 2);
+    assert.equal(
+      readFileSync(join(root, 'tests/reporter.cjs'), 'utf8'),
+      'custom'
+    );
+  });
+  for (const [language, path] of [
+    ['csharp', 'experiments/issue-82/verify-lint-integrations.sh'],
+    ['csharp', 'experiments/issue-108/verify-actionlint-exception.sh'],
+    ['java', 'experiments/ci-dependencies.test.mjs'],
+    ['rust', 'experiments/issue-223-artifact-tests.py'],
+    ['rust', 'examples/javascript-first/Cargo.lock'],
+    ['js', 'examples/javascript-first/native-check.mjs'],
+    ['swift', 'experiments/test_pipeline.py'],
+    ['kotlin', 'tests/reporter.cjs'],
+    ['python', 'tests/test_dependabot_health.py'],
+    ['php', 'tests/Pipeline/WorkflowDependenciesTest.php'],
+  ]) {
+    assert.ok(ci.templateFile(language, path), path);
+    fixture((root) => {
+      const files = ci.compareTemplate(root, language, { group: 'checks' });
+      assert.ok(files.some((file) => file.path === path));
+    });
+  }
+});
+
+itUnless(sandboxed, noPosixShell)(
+  'stages lint probes and Rust script fixtures and preserves a customized probe on refusal',
+  () => {
+    fixture((root, put, cli) => {
+      const probe = 'experiments/issue-82/verify-lint-integrations.sh';
+      put(
+        'mock/bash',
+        `#!/bin/sh
+set -eu
+test -f "$1"
+test -f .github/actionlint.yaml
+test -f ${probe}
+test -f experiments/issue-108/verify-actionlint-exception.sh
+echo present
+`
+      );
+      chmodSync(join(root, 'mock/bash'), 0o755);
+      const env = { PATH: `${join(root, 'mock')}:${process.env.PATH}` };
+      const args = ['task', 'csharp', 'lint-workflows'];
+      assert.match(cli(args, 0, env), /present/);
+      assert.deepEqual(readdirSync(root), ['mock']);
+      put(
+        'mock/bash',
+        `#!/bin/sh
+set -eu
+test -f "$1"
+test -f examples/javascript-first/Cargo.lock
+test -f .github/actions/setup-buildx-resilient/action.yml
+for input in $(grep -o 'experiments/[^ ]*' "$1"); do
+  test -f "$input" || exit 1
+done
+echo present
+`
+      );
+      assert.match(cli(['task', 'rust', 'test-scripts'], 0, env), /present/);
+      assert.deepEqual(readdirSync(root), ['mock']);
+      put(probe, 'custom');
+      cli(args, 2, env);
+      assert.equal(readFileSync(join(root, probe), 'utf8'), 'custom');
+    });
+  }
+);

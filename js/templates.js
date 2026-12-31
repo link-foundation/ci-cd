@@ -105,11 +105,40 @@ function inspect(root, path, file) {
     : 'different';
 }
 
+const checkFile = (path) =>
+  /^(tests|experiments|examples\/javascript-first)\//.test(path);
+
+// Stage extra inputs only for the tasks that need them. A customized test
+// should never prevent a consumer from running an unrelated script.
+function taskInput(language, task, path) {
+  if (language === 'csharp' && task === 'lint-workflows') {
+    return (
+      path === '.github/actionlint.yaml' ||
+      /\/verify-(lint-integrations|actionlint-exception)\.sh$/.test(path)
+    );
+  }
+  if (language === 'rust' && task === 'test-scripts') {
+    return checkFile(path) || path.startsWith('.github/actions/');
+  }
+  if (language === 'java' && task === 'test-release-recovery') {
+    return path.startsWith('experiments/fixtures/');
+  }
+  if (language === 'js' && task === 'check-artifact-archive') {
+    return path.startsWith('.github/actions/artifact-transport/');
+  }
+  return false;
+}
+
 export function compareTemplate(root, language, { group = 'all' } = {}) {
+  return compare(root, language, group);
+}
+
+function compare(root, language, group, extra) {
   const selectors = {
     // Never seed the consumer with a template's identity or release state.
     all: () => true,
-    scripts: runtimeFile,
+    checks: checkFile,
+    scripts: (path) => runtimeFile(path) || extra?.(path),
     actions: (path) => path.startsWith('.github/actions/'),
     workflows: (path) => path.startsWith(workflowRoot),
   };
@@ -123,9 +152,9 @@ export function compareTemplate(root, language, { group = 'all' } = {}) {
 
 // Preflight all destinations before creating any files. Only remove files we
 // created ourselves and that the invoked program left intact.
-function stage(root, language, group, invoke) {
+function stage(root, language, group, invoke, extra) {
   const files = load(language);
-  const report = compareTemplate(root, language, { group });
+  const report = compare(root, language, group, extra);
   const conflict = report.find(({ status }) => status === 'different');
   if (conflict) {
     throw new Error(`Refusing to replace customized ${conflict.path}`);
@@ -204,6 +233,15 @@ export function taskCommand(language, name, args = []) {
   return [...tasks[name], ...args];
 }
 
+function needsCleanCheckout(language, name) {
+  if (language === 'rust') {
+    return ['run-javascript-first', 'run-javascript-first-auto'].includes(name);
+  }
+  return (
+    name === 'version-and-commit' && ['go', 'cpp', 'python'].includes(language)
+  );
+}
+
 export function runTask(root, language, name, args = []) {
   const [command, ...argv] = taskCommand(language, name, args);
   if (
@@ -230,21 +268,22 @@ export function runTask(root, language, name, args = []) {
     }
     return result.status;
   };
-  // Recursive scans and writers using git status or git add -A must not
-  // include the runner's temporary scripts.
+  // Scans, clean checkout gates and writers using git status or git add -A
+  // must not include the runner's temporary scripts.
   // The JS changeset reader also works entirely from cwd and its own
   // imports. Allow it during incremental migration of a customized template.
+  const clean = needsCleanCheckout(language, name);
   if (
+    clean ||
     name === 'size' ||
     name === 'check-file-size' ||
     (language === 'js' && name === 'check-changesets') ||
-    (['go', 'cpp', 'python'].includes(language) &&
-      name === 'version-and-commit') ||
     (language === 'python' && name === 'bump-version')
   ) {
-    return isolatedTask(root, language, argv, invoke);
+    return isolatedTask(root, language, argv, invoke, clean);
   }
-  return stage(root, language, 'scripts', () => invoke(argv));
+  const extra = (path) => path === argv[0] || taskInput(language, name, path);
+  return stage(root, language, 'scripts', () => invoke(argv), extra);
 }
 
 function adaptPythonWriter(temp) {
@@ -268,20 +307,20 @@ function adaptPythonWriter(temp) {
   }
 }
 
-function isolatedTask(root, language, [path, ...args], invoke) {
+function isolatedTask(root, language, [path, ...args], invoke, clean) {
   const temp = mkdtempSync(join(tmpdir(), 'ci-cd-task-'));
   try {
-    if (/\/version[-_]and[-_]commit\./.test(path)) {
+    if (clean) {
       const repo = spawnSync('git', ['rev-parse', '--show-toplevel'], {
         cwd: root,
         encoding: 'utf8',
       });
       if (repo.status !== 0) {
-        throw new Error('Version commits require a Git checkout');
+        throw new Error('This task requires a Git checkout');
       }
       const offset = relative(repo.stdout.trimEnd(), safePath(temp, '.'));
       if (!isAbsolute(offset) && !offset.startsWith(`..${sep}`)) {
-        throw new Error('Set TMPDIR outside the release checkout');
+        throw new Error('Set TMPDIR outside the Git checkout');
       }
     }
     installTemplate(temp, language);

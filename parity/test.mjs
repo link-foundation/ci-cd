@@ -167,7 +167,11 @@ function verifyTask(family, root, invoke) {
     invoke([...entry, 'bump-version', '--', 'minor', '--skip-changelog']);
     assert.match(readFileSync(manifest, 'utf8'), /version = "1\.3\.0"/);
   }
+  if (family === 'java') {
+    invoke([...entry, 'test-file-size']);
+  }
   if (family === 'rust') {
+    invoke([...entry, 'test-extract-artifacts']);
     assert.match(
       invoke([...entry, 'check-required-docs', '--', '--list']),
       /README.md/
@@ -207,6 +211,7 @@ function verifyTask(family, root, invoke) {
     }
   }
   assert.equal(existsSync(join(root, 'scripts')), false);
+  assert.equal(existsSync(join(root, 'experiments')), false);
 }
 
 function verify(clientCommand) {

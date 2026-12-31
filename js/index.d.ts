@@ -102,7 +102,7 @@ export interface Template {
   files: string[];
 }
 export interface TemplateOptions {
-  group?: 'all' | 'scripts' | 'actions' | 'workflows';
+  group?: 'all' | 'scripts' | 'checks' | 'actions' | 'workflows';
 }
 export interface TemplateComparison {
   path: string;

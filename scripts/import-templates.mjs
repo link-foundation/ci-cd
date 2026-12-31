@@ -70,6 +70,7 @@ const referenceOnly = new Set([
   // Build definitions contain additional scripts, hooks and check settings.
   // They are available for inspection only, never installed by sync.
   'package.json',
+  'examples/universal-app/package.json',
   'deno.json',
   'composer.json',
   'Cargo.toml',
@@ -86,7 +87,46 @@ const referenceOnly = new Set([
   'vcpkg.json',
 ]);
 
-function collect(base) {
+// CI tests and support files outside the usual script trees. Keep the
+// template's application tests and unrelated investigative work out of sync.
+const checks = {
+  js: ['tests', 'examples/javascript-first'],
+  python: ['tests'],
+  rust: ['experiments', 'examples/javascript-first', 'tests/unit/ci-cd'],
+  csharp: ['experiments/issue-82', 'experiments/issue-108'],
+  java: ['experiments'],
+  swift: ['experiments'],
+  kotlin: ['tests'],
+  php: ['tests/Pipeline'],
+};
+
+function includeCheck(language, path) {
+  if (path === 'tests/index.test.js' || path === 'tests/test_my_package.py') {
+    return false;
+  }
+  if (!path.startsWith('experiments/')) {
+    return true;
+  }
+  switch (language) {
+    case 'java':
+      return (
+        path.endsWith('.test.mjs') || path.startsWith('experiments/fixtures/')
+      );
+    case 'csharp':
+      return /\/(verify-(?:actionlint-exception|lint-integrations|local-package|locked-audit)\.sh|zip-fixture\.mjs)$/.test(
+        path
+      );
+    case 'rust':
+      return (
+        /^experiments\/issue-\d+-.*\.(mjs|py)$/.test(path) &&
+        !/-(inventory|report|zizmor-inputs)\.py$/.test(path)
+      );
+    default:
+      return true;
+  }
+}
+
+function collect(base, language) {
   const files = {};
   function walk(path) {
     const file = join(base, path);
@@ -99,6 +139,9 @@ function collect(base) {
     }
     if (!stat.isFile()) {
       throw new Error(`Unsupported source: ${file}`);
+    }
+    if (!includeCheck(language, path)) {
+      return;
     }
     const bytes = readFileSync(file);
     const text = bytes.toString('utf8');
@@ -114,7 +157,11 @@ function collect(base) {
       files[path].referenceOnly = true;
     }
   }
-  for (const root of [...roots, ...referenceOnly].sort()) {
+  for (const root of [
+    ...roots,
+    ...referenceOnly,
+    ...(checks[language] ?? []),
+  ].sort()) {
     if (lstatSync(join(base, root), { throwIfNoEntry: false })) {
       walk(root);
     }
@@ -146,7 +193,7 @@ for (const language of Object.keys(profiles)) {
   ) {
     throw new Error(`Check revision and license for ${language}`);
   }
-  const files = collect(base);
+  const files = collect(base, language);
   const workflows = {};
   for (const [path, { text }] of Object.entries(files)) {
     if (path.startsWith('.github/workflows/')) {

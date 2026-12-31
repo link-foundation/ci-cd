@@ -60,13 +60,7 @@ export function taskIndex(language, files) {
     // This standalone scanner and its logging module use only node built-ins.
     tasks['check-file-size'][0] = 'node';
   }
-  if (language === 'rust') {
-    tasks['check-secrets'] = ['node', '.github/scripts/check-secrets.mjs'];
-    tasks['dependency-policy'] = [
-      'node',
-      '.github/dependency-policy/check.mjs',
-    ];
-  }
+  addExternalTasks(tasks, language, files);
   const sizes = {
     js: ['check-file-line-limits'],
     swift: ['check-swift'],
@@ -75,4 +69,38 @@ export function taskIndex(language, files) {
   const [size, ...args] = sizes[language] ?? ['check-file-size'];
   tasks.size = [...tasks[size], ...args];
   return tasks;
+}
+
+// These checks are invoked from workflows outside scripts/ and swift/ci/.
+function addExternalTasks(tasks, language, files) {
+  if (language === 'rust') {
+    tasks['check-secrets'] = ['node', '.github/scripts/check-secrets.mjs'];
+    tasks['test-extract-artifacts'] = [
+      'python3',
+      'experiments/issue-223-artifact-tests.py',
+    ];
+    tasks['dependency-policy'] = [
+      'node',
+      '.github/dependency-policy/check.mjs',
+    ];
+  }
+  if (language === 'csharp') {
+    for (const [issue, name] of [
+      [82, 'local-package'],
+      [108, 'locked-audit'],
+    ]) {
+      tasks[`verify-${name}`] = [
+        'bash',
+        `experiments/issue-${issue}/verify-${name}.sh`,
+      ];
+    }
+  }
+  if (language === 'java') {
+    for (const path of Object.keys(files)) {
+      const test = /^experiments\/([\w-]+)\.test\.mjs$/.exec(path);
+      if (test) {
+        tasks[`test-${test[1]}`] = ['node', path];
+      }
+    }
+  }
 }

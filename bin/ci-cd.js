@@ -6,7 +6,7 @@ const help = `ci-cd <command> [--root DIR]
   gate [JOB...]                      check NEEDS_JSON, requiring named jobs to succeed
   version X.Y.Z BUMP...              compute the highest patch, minor or major bump
   template LANGUAGE [--file PATH | --workflow FILE --job ID]   inspect tasks, source or a job
-  sync LANGUAGE [--group scripts|workflows|actions|all] [--apply | --check]   compare or install template files
+  sync LANGUAGE [--group scripts|checks|workflows|actions|all] [--apply | --check]   compare or install template files
   task LANGUAGE NAME [-- ARGS...]    run a packaged template program
   discover                          list language roots
   doctor [--json | --lino] [--strict]  show current capabilities and gaps
