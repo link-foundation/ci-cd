@@ -7,13 +7,26 @@ Shared CI/CD library, command-line tools and GitHub Action for the Link Foundati
 ```sh
 npm ci
 node bin/ci-cd.js doctor
+node bin/ci-cd.js template js --workflow release.yml --job lint
+node bin/ci-cd.js task js check-changesets
 node bin/ci-cd.js plan --project go:go
 node bin/ci-cd.js policy pipelineStatus 0 0 3
 ```
 
 Start with the [pipeline guide](docs/pipeline.md) for configuration, migration, delivery and client commands. The [live configuration](ci-cd.json) exercises JavaScript/TypeScript, Rust, Python, Go, C#, Java, C/C++, PHP, Swift and Kotlin. Each language runs native CI policies. The Node engine handles repository operations for every client.
 
-The sections below cover the JavaScript package, application example and release workflow.
+## Replace a template script
+
+A checkout with a package manifest and changesets can call the [shared action](action.yml) without maintaining the changeset reader or its imports. Replace `REVIEWED_SHA` with a full commit of this repository.
+
+```yaml
+- uses: link-foundation/ci-cd@REVIEWED_SHA
+  with:
+    language: js
+    task: check-changesets
+```
+
+See the [task guide](docs/template-tasks.md) for discovering and running language-specific tasks, using library methods, inspecting workflow jobs and comparing files against the [pinned sources](dev/log/issues/9/pulls/10/README.md). The sections below cover the JavaScript package, application example and release workflow.
 
 ## Features
 

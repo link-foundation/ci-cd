@@ -43,3 +43,75 @@ These ten snapshots contain 62 workflow files and 444 script-tree entries. The c
 | Research, case study and alternatives                   | Store issue, draft, template observations, references and decision record here                                           | Compare the pinned trees with templates.json and the matrix above.                                                                                                    |
 
 The tests use temporary projects and simulated delivery commands. They do not publish packages, change external templates or validate other repositories' live credentials. Adoption consists of installing the reviewed action revision and configuring the consumer's toolchain and checks.
+
+## Follow-up investigation and scope
+
+The [review request](https://github.com/link-foundation/ci-cd/pull/10#issuecomment-7785126475) exposed the limitation of the first experiment. Recognizing a template and scheduling its package manager still left the template owner maintaining the scripts. The [updated acceptance inventory](acceptance.md) includes this feedback. The original tree counts above remain the baseline for the discovery tests.
+
+I refreshed the ten repositories from GitHub using [commit pins](revisions.json). The [recent JS template work](https://github.com/link-foundation/js-ai-driven-development-pipeline-template/pull/425) and the current workflow files illustrate how quickly a path-only survey becomes stale. I read the template sources, checked command entry points and compared the current best-practice list and associative stack with the design above. The new survey counts files, excluding directories. Each linked inventory lists one path, SHA-256 of the original bytes and, for workflows, every job ID. Script files include fixtures, imports and tests. Task names include the `size` alias for each family.
+
+| Family | Source files | Files in scripts or swift/ci | Task names | Workflows | Jobs | Local actions |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| [JS](js.tsv) | 125 | 88 | 60 | 9 | 51 | 6 |
+| [Rust](rust.tsv) | 105 | 70 | 53 | 9 | 59 | 3 |
+| [Python](python.tsv) | 72 | 38 | 37 | 8 | 36 | 2 |
+| [Go](go.tsv) | 33 | 24 | 12 | 4 | 13 | 1 |
+| [C#](csharp.tsv) | 111 | 82 | 25 | 6 | 24 | 2 |
+| [Java](java.tsv) | 29 | 18 | 14 | 4 | 14 | 1 |
+| [C++](cpp.tsv) | 123 | 86 | 42 | 7 | 35 | 0 |
+| [PHP](php.tsv) | 64 | 46 | 18 | 7 | 28 | 1 |
+| [Swift](swift.tsv) | 32 | 21 | 14 | 6 | 22 | 0 |
+| [Kotlin](kotlin.tsv) | 26 | 11 | 9 | 4 | 20 | 1 |
+| Total | 720 | 484 | 284 | 64 | 302 | 17 |
+
+The [importer](../../../../../scripts/import-templates.mjs) enumerates the source roots. It includes complete script and GitHub trees, hooks, CI configuration and relevant build definitions. It excludes consumer source, history, application examples, toolchain binaries and dependency installations outside those trees. Upstream release state and package identity stay inspection-only. This preserves language-specific tools such as PHP's project classes, Rust's script modules, Kotlin's Gradle initialization and Swift's separate CI directory. A single generic shell script would lose these distinctions. Cloning at runtime would require network access and could change the meaning of an unchanged caller. Instead, each installed engine carries the reviewed, compressed CI sources. The package verifies the uncompressed digest at load time.
+
+The [task guide](../../../../../docs/template-tasks.md) covers every access path. The JavaScript implementation owns selection, validation, task invocation, comparison, synchronization, diagnostics and release decisions. The nine client adapters supply family-specific methods and general argument vectors. The implementation preserves the template interpreters and GitHub's job execution model. A job definition can be inspected or installed with its workflow. Inline shell commands and GitHub expressions need the workflow context. The archive is a runtime resource and provides no evidence of native translation. The [native matrix](../../../../../.github/workflows/native.yml) verifies independent policy execution and actually invokes the clients and [library examples](../../../../../examples/template-clients/) against repositories with spaces in their paths.
+
+### Practice-by-practice check
+
+The following examples identify callable operations and workflow details for all seventeen practices. Use `ci-cd template FAMILY` for the full task and job indexes, `doctor` for static evidence and `sync --check` for file drift.
+
+| Practice | Implementation and inspection point |
+| --- | --- |
+| Relevant changes | `plan --changed`, JS `detect-code-changes`, Swift `scope` |
+| Size | All ten `size` tasks, including Kotlin `ci files` and Swift formatting |
+| Formatting | Format stage, Rust `cargo fmt`, Swift `check-swift` |
+| Static analysis | Lint stage, C++ `lint-cpp`, Kotlin `quality` |
+| Fail-fast ordering | Ordered stages, job `needs`, `gate` with required and optional jobs |
+| Changesets | JS `check-changesets`, PHP `validate-changeset`, stable `version` |
+| Actual merge | PR event checkout, `simulate-fresh-merge` and Rust `fresh-merge` job |
+| Pre-commit | Hook files and configuration, JS `install-git-hooks` |
+| Release | Guarded `deliver`, Go `verify-module-availability`, C# `push-nuget-package` |
+| Concurrency | Managed check groups and original job and workflow writer policies |
+| Secrets | JS and Rust `check-secrets`, Swift `scan-secrets` |
+| Documentation | Rust and JS `check-required-docs`, Python `check-links` |
+| Native images | Swift `swift-images.yml` native matrix and `images`, Kotlin image jobs |
+| Workflow validation | JS `check-ci-workflows`, C# `lint-workflows`, PHP `check-workflow-dependencies` |
+| Dependency audits | Python `audit-dependencies`, Java `audit-maven-plugins`, Rust `dependency-policy` |
+| Publishing credentials | Delivery preflights, Rust `crates-publish-preflight`, JS `release-preflight` job |
+| Recovery | JS `rerun-unacquired`, Swift `recover`, C# `runner-acquisition` |
+
+### Reproduce the audit
+
+From the root after installing dependencies, use an empty temporary directory. The archive import does not run upstream scripts.
+
+```sh
+set -euo pipefail
+trees=$(mktemp -d)
+while read -r lang sha; do
+  mkdir "$trees/$lang"
+  gh api "repos/link-foundation/$lang-ai-driven-development-pipeline-template/tarball/$sha" |
+    tar -xz --strip-components=1 -C "$trees/$lang"
+done < <(jq -r 'to_entries[] | [.key,.value] | @tsv' dev/log/issues/9/pulls/10/revisions.json)
+node scripts/import-templates.mjs "$trees" --check
+node --test tests/pipeline.test.js tests/template-tasks.test.js
+node parity/test.mjs js
+node parity/check.mjs
+node parity/generate.mjs --check
+node bin/ci-cd.js run
+```
+
+For an intentional source update, change the pin, fetch clean trees and omit `--check` on the import. Review file and job changes, task entry points, adapters and permissions before refreshing the parity pins. The [tests](../../../../../tests/template-tasks.test.js) independently check file and job inventories, local actions and direct script calls, argument handling, real changeset outputs, file limits, refusal on conflicts, diagnostics and cleanup. The check suite reproduced three issues before correction. Optional npm stages were reported without matching scripts, full sync seeded Swift release state, and a customized unrelated helper stopped the JS changeset reader. The reader now runs from a temporary installation. Recursive size scans also use isolation to avoid counting their own temporary files.
+
+Local validation exercised the ten catalogs from the installed npm tarball, a Java scanner from that installation, the JS checks on Node, Bun and Deno and all native clients. The GitHub action test runs the changeset reader against this checkout and checks downstream consumption of its count. These are tests of the integration and selected real tasks. The byte and job comparisons establish source coverage. They do not assert that every credentialed writer, external service or platform-specific tool has been executed. The consumer remains responsible for toolchains, secrets, trigger policy and adoption.

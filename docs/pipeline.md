@@ -2,6 +2,8 @@
 
 Run commands from this checkout after `npm ci`. The npm package exposes the same API as `@link-foundation/ci-cd` and the executable as `ci-cd`. Use the source checkout until a release is published. The shared engine requires Node 20 or newer. This repository develops and tests with Node 24 and npm 10.9 or newer.
 
+See [template tasks](template-tasks.md) for replacing individual scripts, looking up job definitions, checking drift and running the family-specific library examples.
+
 ## Inspect without running project code
 
 ```sh
@@ -84,7 +86,7 @@ console.log(pipelineStatus(0, 0, 4));
 
 The [type declarations](../js/index.d.ts) describe the public API. The package root also exports the original example functions. The `/pipeline` subpath exposes only CI/CD operations.
 
-Each native library exports the four policy functions and a client accepting CLI arguments. Policy functions and `policy` commands execute locally without Node. Use nonnegative signed 32-bit integers. The policy command prints the numeric decision and exits successfully for valid input.
+Each native library exports the four policy functions, a task method for its own family and a client accepting CLI arguments for every family. Policy functions and `policy` commands execute locally without Node. Use nonnegative signed 32-bit integers. The policy command prints the numeric decision and exits successfully for valid input.
 
 | Policy          | Argument order                | Decision                                                          |
 | --------------- | ----------------------------- | ----------------------------------------------------------------- |
@@ -117,4 +119,4 @@ cargo run --locked -j 1 --manifest-path rust/Cargo.toml -- plan
 
 ## Changing the policy
 
-Draft and validate native JavaScript first. Run `node --test tests/pipeline.test.js` and `node parity/test.mjs js`. Regenerate with `node parity/generate.mjs`, inspect the typed IR, Links Notation signatures, pins, refusal reasons and target diff. Run `node parity/check.mjs` and `node parity/generate.mjs --check` before `node bin/ci-cd.js run`. The latter builds and exercises all clients sequentially. Use the same toolchains as the Ubuntu 24.04 runner. No registry writes are needed.
+Draft and validate native JavaScript first. Run `node --test tests/pipeline.test.js tests/template-tasks.test.js` and `node parity/test.mjs js`. Regenerate with `node parity/generate.mjs`, inspect the typed IR, Links Notation signatures, pins, refusal reasons and target diff. Run `node parity/check.mjs` and `node parity/generate.mjs --check` before `node bin/ci-cd.js run`. The latter builds and exercises all clients sequentially. Use the same toolchains as the Ubuntu 24.04 runner. No registry writes are needed.
