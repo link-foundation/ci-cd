@@ -1,0 +1,52 @@
+{
+  "js": {
+    "revision": "98ae60b4f338336820f314e28d982908a6f66563",
+    "sha256": "dd29be08e4659e279bec3e710e3cc5251dbd2e3fd72270189a67dc0ab00d32d6",
+    "count": 122
+  },
+  "rust": {
+    "revision": "add326b4bc023f38baacb43df80f76b57165c02d",
+    "sha256": "e012efc6b395da75a6c0bf2df5a1deecba229b66888f0f18f439a96dd4faf084",
+    "count": 103
+  },
+  "python": {
+    "revision": "1faab3bb253f4d5188ad05e21edd1a0a7d399dd2",
+    "sha256": "c184367807a9f1473678de8f898eb687ff03643af5f720ddb75c5ffe4f67a4c7",
+    "count": 69
+  },
+  "go": {
+    "revision": "2f3d80425b8dd850b84f365db2bf5c8fd629742d",
+    "sha256": "112a529bc5b88269659f93cbafd4643bb5a866370ecc0361a0be0207afaa2c30",
+    "count": 32
+  },
+  "csharp": {
+    "revision": "33dced997cebcdd6b660a4e080ef42f6f9a073af",
+    "sha256": "c117b92f047f14faaf18ea9861c015c41c3401251e0507889703452c8377506a",
+    "count": 104
+  },
+  "java": {
+    "revision": "ef8537cadde3792256981570d8b199e5e0ebd6f7",
+    "sha256": "d6f7df08e0c15c1fcad60d60d8d28701a40597426aa8cc7d685eb45a1ec47e48",
+    "count": 27
+  },
+  "cpp": {
+    "revision": "342dc3dae89b7efb7470d9afa68fc8ab324cfcfc",
+    "sha256": "c4371fb4ae76f53edbc82492f5ccaf78603f5da289c8966f63c7aa2531a4c3ea",
+    "count": 103
+  },
+  "php": {
+    "revision": "648c1083fae78fb7ea4eb5eb2b3975d8e639ea1d",
+    "sha256": "cb54d08e21d133578a90caf9bfa02d61a0a00a8ad0b67c96b871f8d9104cbfc7",
+    "count": 62
+  },
+  "swift": {
+    "revision": "5a2b63c6294d5de6fb0aaeb5068a1cab46db7342",
+    "sha256": "a43cb60dff114d0cef5d5b1461ec95359e948dbd5e9440457899a71ab5ee276b",
+    "count": 31
+  },
+  "kotlin": {
+    "revision": "c65c3c1e5ccd55397bac35b5a398cf573aed5b4a",
+    "sha256": "eaed6d77eef9247e6b5512005240ceac051e748e4421bab340cf066321830c88",
+    "count": 20
+  }
+}
