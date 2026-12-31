@@ -48,6 +48,14 @@ export function taskIndex(language, files) {
       tasks[name] = [command, path];
     }
   }
+  if (language === 'js') {
+    // Match release.yml even for legacy Bun shebangs.
+    for (const task of Object.values(tasks)) {
+      if (task[0] === 'bun') {
+        task[0] = 'node';
+      }
+    }
+  }
   if (language === 'go') {
     // This standalone scanner and its logging module use only node built-ins.
     tasks['check-file-size'][0] = 'node';

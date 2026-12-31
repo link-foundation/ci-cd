@@ -284,3 +284,35 @@ jobs:
     );
   });
 });
+
+it('reports optional npm stages only when the project defines them', () => {
+  fixture((root, put) => {
+    put(
+      'web/package.json',
+      '{"scripts":{"test":"node --test","lint":"eslint ."}}'
+    );
+    ci.migrate(root, { apply: true, ref: 'e'.repeat(40) });
+    const report = ci.diagnose(root);
+    assert.ok(report.checks.lint.length);
+    assert.ok(report.missing.includes('build'));
+    assert.ok(report.missing.includes('format'));
+    put('web/package.json', '{"scripts":{"build":"tsc"}}');
+    const updated = ci.diagnose(root);
+    assert.ok(updated.checks.build.length);
+    assert.ok(updated.missing.includes('lint'));
+  });
+});
+
+it('keeps package identities, versions and pending upstream releases out of sync', () => {
+  fixture((root) => {
+    ci.installTemplate(root, 'swift', { group: 'all' });
+    assert.equal(existsSync(join(root, 'swift/ci/VERSION')), false);
+    assert.equal(
+      existsSync(join(root, 'swift/ci/changesets/ci-recovery.md')),
+      false
+    );
+    assert.equal(existsSync(join(root, 'Package.swift')), false);
+    assert.ok(ci.templateFile('swift', 'Package.swift').includes('Package('));
+    assert.ok(ci.templateFile('js', 'package.json').includes('lint-staged'));
+  });
+});

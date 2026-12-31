@@ -52,7 +52,39 @@ const roots = [
   'requirements-dev.in',
   'requirements-dev.txt',
   'rust-toolchain.toml',
+  '.editorconfig',
+  '.node-version',
+  '.python-version',
+  '.nvmrc',
+  '.mvn/wrapper/maven-wrapper.properties',
+  'gradle/wrapper/gradle-wrapper.properties',
+  'gradle/verification-metadata.xml',
+  'cmake',
+  'packaging',
+  'CMakePresets.json',
+  'global.json',
+  'jsconfig.json',
+  'bunfig.toml',
 ];
+const referenceOnly = new Set([
+  // Build definitions contain additional scripts, hooks and check settings.
+  // They are available for inspection only, never installed by sync.
+  'package.json',
+  'deno.json',
+  'composer.json',
+  'Cargo.toml',
+  'go.mod',
+  'pyproject.toml',
+  'Package.swift',
+  'pom.xml',
+  'build.gradle.kts',
+  'settings.gradle.kts',
+  'gradle.properties',
+  'Directory.Build.props',
+  'CMakeLists.txt',
+  'conanfile.py',
+  'vcpkg.json',
+]);
 
 function collect(base) {
   const files = {};
@@ -74,8 +106,15 @@ function collect(base) {
       throw new Error(`Expected UTF-8: ${file}`);
     }
     files[path] = { executable: Boolean(stat.mode & 0o111), text };
+    if (
+      referenceOnly.has(path) ||
+      path === 'swift/ci/VERSION' ||
+      path.startsWith('swift/ci/changesets/')
+    ) {
+      files[path].referenceOnly = true;
+    }
   }
-  for (const root of roots.sort()) {
+  for (const root of [...roots, ...referenceOnly].sort()) {
     if (lstatSync(join(base, root), { throwIfNoEntry: false })) {
       walk(root);
     }

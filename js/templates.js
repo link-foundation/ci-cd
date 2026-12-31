@@ -107,6 +107,7 @@ function inspect(root, path, file) {
 
 export function compareTemplate(root, language, { group = 'all' } = {}) {
   const selectors = {
+    // Never seed the consumer with a template's identity or release state.
     all: () => true,
     scripts: runtimeFile,
     actions: (path) => path.startsWith('.github/actions/'),
@@ -116,7 +117,7 @@ export function compareTemplate(root, language, { group = 'all' } = {}) {
     throw new Error(`Unknown template group: ${group}`);
   }
   return Object.entries(load(language))
-    .filter(([path]) => selectors[group](path))
+    .filter(([path, file]) => !file.referenceOnly && selectors[group](path))
     .map(([path, file]) => ({ path, status: inspect(root, path, file) }));
 }
 

@@ -48,6 +48,24 @@ function commandsOf(step) {
   ];
 }
 
+function observedStages(root, { path, steps }) {
+  let scripts;
+  return Object.keys(steps).filter((stage) =>
+    steps[stage].some(([command, action, name, ...args]) => {
+      if (
+        command !== 'npm' ||
+        action !== 'run' ||
+        !args.includes('--if-present')
+      ) {
+        return true;
+      }
+      const manifest = path === '.' ? 'package.json' : `${path}/package.json`;
+      scripts ??= JSON.parse(read(root, manifest) ?? '{}').scripts ?? {};
+      return Object.hasOwn(scripts, name) && Boolean(scripts[name]);
+    })
+  );
+}
+
 function scheduledCommands(projects) {
   return projects.flatMap(({ steps }) =>
     Object.entries(steps)
@@ -59,7 +77,12 @@ function scheduledCommands(projects) {
             argv[2] === 'task' &&
             /[\\/]bin[\\/]ci-cd\.js$/.test(argv[1])
           ) {
-            return taskEvidence(argv[3], argv[4]);
+            try {
+              return taskEvidence(argv[3], argv[4]);
+            } catch {
+              // A hand-written node command can name a different engine.
+              return [];
+            }
           }
           return [];
         })
@@ -163,7 +186,7 @@ function evidence(files, projects) {
     ]) {
       if (
         !checks[name].includes(workflowPath) &&
-        projects.some((project) => project.steps[name]?.length)
+        projects.some((project) => project.stages.includes(name))
       ) {
         checks[name].push(workflowPath);
       }
@@ -176,7 +199,10 @@ export function diagnose(root = '.') {
   const errors = [];
   let projects = [];
   try {
-    projects = configure(root);
+    projects = configure(root).map((project) => ({
+      ...project,
+      stages: observedStages(root, project),
+    }));
   } catch (error) {
     errors.push(error.message);
   }
@@ -200,12 +226,12 @@ export function diagnose(root = '.') {
   }
   const missing = Object.keys(checks).filter((key) => !checks[key].length);
   return {
-    projects: projects.map(({ id, language, path, steps }) => ({
+    projects: projects.map(({ id, language, path, stages }) => ({
       id,
       language,
       path,
       template: `link-foundation/${language}-ai-driven-development-pipeline-template`,
-      stages: Object.keys(steps).filter((stage) => steps[stage].length),
+      stages,
     })),
     checks,
     missing,

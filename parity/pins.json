@@ -11,9 +11,9 @@
     "parity/test.mjs": "08eed67371aadf46e1769ca855ae75dfd918bdd5b2687afe4d192e11baa127b9",
     "parity/cases.json": "87f0865854fb05742a0d2bfcc6aaec6428a90b9c0dd6f1ca0f85931f42174565",
     "ci-cd.json": "d48f32f86a4bbcbadc389387107499bdace518d4d8aea642649f60e8fb4080f4",
-    "js/templates/index.json": "94388e90a2bd010c5c9f951c917af9f129565b09e9563bfac2c5d0392576253f",
+    "js/templates/index.json": "df00cabb64890aac490147dce182a53bd99adb54cf3cebaa12063e9a304f0004",
     "js/index.d.ts": "bd2ce2be82cc0516a72beb5bad79ac94a6eb682dba1a5a644c81c7019e98f464",
-    "tests/template-tasks.test.js": "37de78d2b4c5356a38fe3ee2b4954eba184bf3c976c258aafe2a23a8e8175717",
+    "tests/template-tasks.test.js": "c1c45086e9e3a9ebb3379961b397c37ad64fa856d888d01d6416fa8c53065113",
     "python/ci_cd.py": "5776e048c9275de0d1c95e62bf1f1355bf9d7dc3ca54dc8d338651c1738209a0",
     "go/client.go": "3c9aebed213d1b0dfda451cce84347788ae15b6e158db95fcb4b6c5eaf87a243",
     "go/cmd/ci-cd/main.go": "831e53cbcbf102984bdf28633af115894f0a23638ebfb989db34ce36df1159c7",
@@ -94,11 +94,11 @@
       "reason": "Unexpected character \"^\" (line 5)"
     },
     "js/tasks.js": {
-      "sha256": "dfd10612eba33962c2e1980425a68a29d83933db92cc22dc38e3d831c0b35701",
+      "sha256": "5ab38ca5a8d1b4c7eb6ea1642c20f414cf90f1797236025a5558f3c89094d917",
       "reason": "Unexpected character \"^\" (line 35)"
     },
     "js/templates.js": {
-      "sha256": "b1122e7348fab95f707e43ec0f7ec5c0f28169eea7250f2028d4590e2f91bd6c",
+      "sha256": "ab9467d2b00f6d4ef88e9a1c20326ae22e590ddab3573d15fb2694296c4aca83",
       "reason": "Unexpected character \"^\" (line 85)"
     },
     "js/catalog.js": {
@@ -106,7 +106,7 @@
       "reason": "Unexpected \"const\" after statement (line 3)"
     },
     "js/diagnostics.js": {
-      "sha256": "f10fc8a8ab5cbf162335846e7da472a89125bbf4106d8c884825ed63068473fa",
+      "sha256": "90dc5018aa0dbce5bbd3740c4395de4a2c1cd875f83764a18e6ef2bc1a123c22",
       "reason": "Unexpected character \"^\" (line 35)"
     },
     "js/migration.js": {
