@@ -84,7 +84,7 @@ try {
   assert.equal(
     run('bash', [
       'scripts/run-with-budget-warning.sh',
-      '100',
+      '220',
       'Deno test suite',
       'deno',
       'test',

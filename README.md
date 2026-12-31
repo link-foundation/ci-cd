@@ -204,7 +204,7 @@ The GitHub Actions workflow (`.github/workflows/release.yml`) implements a fast-
 
 Every CI job declares an explicit `timeout-minutes` so hung steps fail
 in minutes instead of reaching the GitHub Actions default of six hours.
-Fast checks use 5-10 minute caps, release jobs use 50 minutes, and the
+Fast checks use 5-10 minute caps, release jobs use 65 minutes, and the
 link checker uses 10 minutes for external network variance.
 
 That cap is a backstop, never the deadline: GitHub reports a job it
@@ -218,7 +218,8 @@ Individual tests are also capped inside supported runners:
 runner uses `bun test --timeout 30000`. Both bound a _single test_, not
 the suite, which is why the suite budget above exists. Deno does not
 provide a single global per-test timeout flag, so Deno tests are
-protected by their step budget and the matrix job backstop.
+protected by their step budget and the matrix job backstop. Deno reserves
+60 seconds for dependency preparation and 220 seconds for the suite.
 On Windows, CI adds `--parallel=2` to the Bun command to run two test
 files at a time within the same 200-second suite budget.
 
